@@ -1,0 +1,169 @@
+/* Header.css */
+
+header {
+    
+   
+    background-color: #f8f9fa; /* Color de fondo; ajusta según tu diseño */
+  border-bottom: 0.1rem solid #ddd; /* Borde fino en rem */
+  padding: 1rem; /* Espaciado relativo */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 5rem; /* Altura fija en rem; se escala con zoom */
+  flex-shrink: 0; /* No se encoge */
+}
+
+.navbar {
+    display: flex; /* Usar flexbox para la disposición */
+    flex-direction: column;
+    justify-content: space-between; /* Espacio entre los elementos */
+    align-items: center; /* Alinear verticalmente al centro */
+    width: 10%;
+   
+    margin: 0px 100px;
+}
+
+.logos  {
+    width: auto; 
+    height: 35px; /* Ajustar la altura del logo para que se ajuste a la barra de navegación */
+}
+
+.nav-container {
+    display: flex; /* Usar flexbox para la disposición */
+    align-items: flex-end; /* Alinear elementos al final del eje transversal */
+    margin-right: 50px;
+}
+
+.titulo {
+    flex-grow: 1; /* Permitir que el título ocupe el espacio disponible */
+    display: flex; /* Usar flexbox para la disposición */
+    flex-direction: row; /* Colocar el título y los botones en columna */
+    
+    
+}
+.titulo2 {
+    color:#092a8b;
+    font-size: 25px;
+    margin-right: 150px;  
+}
+
+.custom-buttons {
+    
+    display: flex; /* Usar flexbox para la disposición de los botones */
+    align-items: center; /* Alinear verticalmente al centro */
+    margin-left: auto; /* Empujar los botones hacia la derecha */
+    margin-right: 50px;  
+}
+
+.nav-links {
+    list-style: none; /* Eliminar los puntos de la lista */
+    padding: 0; /* Eliminar el padding */
+    margin: 0; /* Eliminar el margen */
+    display: flex; /* Usar flexbox para la disposición de los enlaces */
+}
+
+.nav-links li {
+    display: flex;
+    margin-left: 10px; /* Espaciado entre los botones */
+    padding: 7px 15px; /* Espaciado interno del botón */
+    border:#092a8b; /* Sin borde */
+    
+    cursor: pointer; /* Cambiar el cursor al pasar sobre el botón */
+    border-radius: 5px; /* Bordes redondeados */
+}
+.styled-button {
+    
+    margin-left: 10px; /* Espaciado entre los botones */
+    padding: 5px 10px; /* Espaciado interno del botón */
+    border: none; /* Sin borde */
+    background-color: #092a8b; /* Color de fondo del botón */
+    color: white; /* Color del texto del botón */
+    cursor: pointer; /* Cambiar el cursor al pasar sobre el botón */
+    border-radius: 5px; /* Bordes redondeados */
+}
+
+.styled-button:hover {
+    background-color: #0056b3; /* Color de fondo al pasar el mouse */
+}
+/* Header.css */
+.menu_icon {
+    margin-right: 11px;
+    width: 14px;
+    text-align: center;
+    font-size: 18px;
+    color:#092a8b;
+}
+.a_link {
+    display: flex;
+    align-items: center;
+    padding:3px 7px;
+    text-decoration: none;
+    color: #092a8b;
+    
+    font-weight: 500;
+}
+.menu-name {
+    flex-grow: 1;
+}
+header {
+    background-color: #f8f9fa; /* Color de fondo del encabezado */
+    padding: 10px 20px; /* Espaciado interno */
+    margin-left: 17px;
+}
+
+.navbar {
+    display: flex; /* Usar flexbox para la disposición */
+    justify-content: space-between; /* Espacio entre los elementos */
+    align-items: center; /* Alinear verticalmente al centro */
+    width: 100%;
+}
+
+.logo img {
+    height: 50px; /* Ajusta la altura de la imagen del logo */
+}
+
+.nav-container {
+    display: flex; /* Usar flexbox para la disposición */
+    justify-content: flex-end;
+
+}
+
+.titulo {
+    flex-grow: 1; /* Permitir que el título ocupe el espacio disponible */
+    display: flex; /* Usar flexbox para la disposición */
+    flex-direction: column; /* Colocar el título y los botones en columna */
+}
+
+.custom-buttons {
+    display: flex; /* Usar flexbox para la disposición de los botones */
+    align-items: center; /* Alinear verticalmente al centro */
+    display: flex;
+    justify-content: flex-end; /* Align buttons to the right */
+    gap: 10px; /* Space between buttons */
+}
+
+.nav-links {
+    list-style: none; /* Eliminar los puntos de la lista */
+    padding: 0; /* Eliminar el padding */
+    margin: 0; /* Eliminar el margen */
+    display: flex; /* Usar flexbox para la disposición de los enlaces */
+}
+
+.nav-links li {
+    margin-right: 15px; /* Espaciado entre los enlaces */
+}
+
+.styled-button {
+    margin-left: 10px; /* Espaciado entre los botones */
+    padding: 3px 7px; /* Espaciado interno del botón */
+    border: none; /* Sin borde */
+    background-color: #092a8b; /* Color de fondo del botón */
+    color: white; /* Color del texto del botón */
+    cursor: pointer; /* Cambiar el cursor al pasar sobre el botón */
+    border-radius: 5px; /* Bordes redondeados */
+    font-size: 9px;
+}
+
+.styled-button:hover {
+    background-color: #0056b3; /* Color de fondo al pasar el mouse */
+}

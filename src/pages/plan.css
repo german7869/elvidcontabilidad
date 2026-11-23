@@ -1,0 +1,94 @@
+
+.plan-table {
+  border-collapse: collapse;
+  width: 1200px;
+  margin: 5px auto;
+  font-family: Arial, sans-serif;
+}
+
+.plan-table th {
+  background-color: #092a8b; /* Green background */
+  color: white; /* White text */
+  padding: 10px; /* Padding for better spacing */
+  text-align: left; /* Align text to the left */
+}
+
+.plan-table td {
+  padding: 5px;
+  border: 1px solid #ddd;
+}
+.plan-table th:nth-child(1), 
+.plan-table td:nth-child(1) {
+  width: 290px;
+}
+.plan-table th:nth-child(2), 
+.plan-table td:nth-child(2) {
+    width: 650px;
+}
+.plan-table th:nth-child(3), 
+.plan-table td:nth-child(3) {
+    width: 10px;
+}
+.button-container {
+    display: flex;
+    gap: 2px;
+}
+
+.action-button {
+    padding: 5px 9px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 8px;
+    transition: background-color 0.3s;
+}
+.edit {
+    background-color: #4CAF50;
+    color: white;
+}
+.copiar {
+    background-color: #f44336;
+    color: white;
+}
+.view {
+    background-color: #2196F3;
+    color: white;
+}
+.action-button:hover {
+    opacity: 0.8;
+}
+
+.plan-tablesa {
+  border-collapse: collapse;
+  width: 1200px;
+  margin: 5px auto;
+  font-family: Arial, sans-serif;
+}
+
+.plan-tablesa th {
+  background-color: #092a8b; /* Green background */
+  color: white; /* White text */
+  padding: 10px; /* Padding for better spacing */
+  text-align: left; /* Align text to the left */
+}
+
+.plan-tablesa td {
+  padding: 5px;
+  border: 1px solid #ddd;
+}
+.plan-tablesa th:nth-child(1), 
+.plan-tablesa td:nth-child(1) {
+  width: 10px;
+}
+.plan-tablesa th:nth-child(2), 
+.plan-tableas td:nth-child(2) {
+    width: 50px;
+}
+.plan-tablesa th:nth-child(3), 
+.plan-tableasa td:nth-child(3) {
+    width: 310px;
+}
+.plan-tablesa th:nth-child(4), 
+.plan-tableasa td:nth-child(4) {
+    width: 210px;
+}

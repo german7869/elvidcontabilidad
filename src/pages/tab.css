@@ -1,0 +1,119 @@
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #ffffff;
+    padding: 50px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .tabs-container {
+    width: 100% - 110px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+    display: flex; 
+    margin-bottom: 15px;
+    margin-left: 100px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 10px;
+    padding-left: 10px;
+}
+.tabs button {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+  
+ 
+  .tab-button:not(:last-child) {
+    /* Right border as vertical line for separation */
+    border-right: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .tab-button.active {
+    background-color: white;
+    color: #092a8b;
+    font-weight: 700;
+  }
+
+  /* Add vertical accent line on active tab right edge except last tab */
+  .tab-button.active:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    right: 0;
+    width: 7px;
+    height: 30px;
+    background-color: #f59e0b; /* amber-500 */
+    border-radius: 2px 0 0 2px;
+  }
+
+  /* Add vertical accent line on active tab left edge if last tab */
+  .tab-button.active:last-child::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 0;
+    width: 7px;
+    height: 32px;
+    background-color: #f59e0b; /* amber-500 */
+    border-radius: 0 2px 2px 0;
+  }
+
+  .tab-button:hover:not(.active) {
+    background-color: rgba(255,255,255,0.1);
+  }
+  .message-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    z-index: 1000;
+    display: flex;
+  }
+  
+  .vertical-accent {
+  width: 6px;
+  background: linear-gradient(to bottom, #092a8b, #8b5cf6);
+}
+
+.content {
+  padding: 24px;
+  flex: 1;
+}
+
+.title {
+  color: #092a8b;
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+}
+
+.message-text {
+  color: #4b5563;
+  margin-bottom: 24px;
+}
+
+.close-btn {
+  background-color: #092a8b;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.close-btn:hover {
+  background-color: #092a8b;
+}
+  

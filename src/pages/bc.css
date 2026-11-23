@@ -1,0 +1,91 @@
+
+.my-tablebc th {
+    background-color: #092a8b; /* Green background */
+    color: white; /* White text */
+    padding: 10px; /* Padding for better spacing */
+    text-align: left; /* Align text to the left */
+}
+
+ 
+
+  .my-tablebc th:nth-child(1), .my-tablebc td:nth-child(1) {
+    width: 90px; /* Ancho de la primera columna */
+    border: none;
+    text-align: left;
+  }
+  
+  .my-tablebc th:nth-child(2), .my-tablebc td:nth-child(2) {
+    width: 450px; /* Ancho de la segunda columna */
+    border: none;
+    text-align: left;
+  }
+  
+  .my-tablebc th:nth-child(3), .my-tablebc td:nth-child(3) {
+    width: 150px; /* Ancho de la tercera columna */
+    border: none;
+  }
+  .my-tablebc th:nth-child(4), .my-tablebc td:nth-child(4) {
+    width: 150px; /* Ancho de la tercera columna */
+        border: none;
+  }
+  
+  .my-tablebc th:nth-child(5), .my-tablebc td:nth-child(5) {
+    width: 150px; /* Ancho de la tercera columna */
+    
+    border: none;
+  }
+  
+  .my-tablebc th:nth-child(6), .my-tablebc td:nth-child(6) {
+    width: 150px; /* Ancho de la tercera columna */
+    
+    border: none;
+  }
+  
+  .my-tablebc th:nth-child(7), .my-tablebc td:nth-child(7) {
+    width: 150px; /* Ancho de la tercera columna */
+    
+    border: none;
+  }
+  
+
+  .my-tablebctotal  td:nth-child(1) {
+    width: 700px; /* Ancho de la primera columna */
+  }
+  
+  .my-tablebctotal   td:nth-child(2) {
+    width: 150px; /* Ancho de la segunda columna */
+    background-color: #2d5c8c;
+    color: white;
+  }
+  
+  .my-tablebctotal  td:nth-child(3) {
+    width: 150px; /* Ancho de la tercera columna */
+    background-color: #2d5c8c;
+    color: white;
+  }
+  .highlight-row {
+    background-color: #39424e ;
+    font-size: 17px;
+    color: white; /* Change to your desired text color */
+  }
+  .nivel2 {
+    font-size: 16px;
+    background-color: #dddfe2;
+    color: black ; /* Change to your desired text color */
+  }
+  .nivel3 {
+    font-size: 15px;
+    background-color: #629eec ;
+  }
+  .nivel4 {
+    font-size: 14px;
+    
+  }
+  .nivel5 {
+    font-size: 13px;
+    
+  }
+  .nivel6 {
+    font-size: 13px;
+    
+  }

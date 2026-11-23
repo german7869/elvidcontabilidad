@@ -1,0 +1,37 @@
+/* src/components/ProductList.css */
+
+.app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh; /* Occupies the full height of the window */
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    width: 100%; /* Full width */
+    overflow-x: auto; /* Allow horizontal scrolling */
+    align-items: center; /* Center horizontally */
+    height: 100vh;
+    background-color: white;
+    padding: 0; /* No padding */
+    overflow-y: auto; /* Allow vertical scrolling */
+}
+
+.sidebar {
+    height: 100vh;
+    background-color: #42508d;
+    width: 150px;
+    position: fixed;
+    border: none; /* No border */
+}
+
+.consultar-content {
+    padding: 20px; /* Add some padding for aesthetics */
+    overflow-y: auto; /* Allows scrolling if content overflows */
+    height: 100vh; /* Full height of the viewport */
+    flex-grow: 1;
+    margin-left: 150px; /* Align with sidebar */
+}
+
+/* Additional styles for other components can go here */

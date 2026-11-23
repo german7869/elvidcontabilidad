@@ -1,0 +1,58 @@
+/* form.css */
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+    margin: 20px;
+  }
+  
+  .form-group {
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 15px; /* Space between form groups */
+  }
+  
+  .form-group label {
+    margin-bottom: 5px; /* Space between label and input */
+    font-weight: bold; /* Make labels bold */
+  }
+  
+  .form-group input,
+  .form-group select {
+    padding: 8px; /* Add padding for better touch targets */
+    border: 1px solid #ccc; /* Add border for inputs */
+    border-radius: 4px; /* Rounded corners */
+    width: 100%; /* Full width */
+  }
+  
+  .my-tablead {
+    width: 100%; /* Full width for the table */
+    border-collapse: collapse; /* Collapse borders */
+  }
+  
+  .my-tablead th,
+  .my-tablead td {
+    border: 1px solid #ddd; /* Add border to table cells */
+    padding: 8px; /* Add padding to table cells */
+    text-align: left; /* Align text to the left */
+  }
+  
+  .my-tabletotal {
+    width: 100%; /* Full width for the total table */
+    margin-top: 20px; /* Space above the total table */
+  }
+  
+  .action-button {
+    background-color: #4CAF50; /* Green background */
+    color: white; /* White text */
+    border: none; /* No border */
+    padding: 10px 15px; /* Padding */
+    text-align: center; /* Center text */
+    text-decoration: none; /* No underline */
+    display: inline-block; /* Inline block */
+    font-size: 16px; /* Font size */
+    margin: 4px 2px; /* Margin */
+    cursor: pointer; /* Pointer cursor */
+    border-radius: 4px; /* Rounded corners */
+  }
+  

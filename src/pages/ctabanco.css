@@ -1,0 +1,43 @@
+html, body {
+  height: 100%;
+  margin: 0; /* Remove default margin */
+  padding: 0; /* Remove default padding */
+
+}
+.table-ctabco {
+  border-collapse: collapse;
+  width: 1200px;
+  margin: 5px auto;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+}
+  .table-ctabco th {
+    background-color: #2d5c8c; /* Color de fondo para el encabezado */
+    color: white;
+  }
+  
+  
+  .table-ctabco th:nth-child(1), .table-ctabco td:nth-child(1) {
+    width: 150px; /* Ancho de la primera columna */
+  }
+  
+  .table-ctabco th:nth-child(2), .table-ctabco td:nth-child(2) {
+    width: 100px; /* Ancho de la segunda columna */
+  }
+  
+  .table-ctabco th:nth-child(3), .table-ctabco td:nth-child(3) {
+    width: 160px; /* Ancho de la tercera columna */
+  }
+  .table-ctabco th:nth-child(4), .table-ctabco td:nth-child(4) {
+    width: 400px; /* Ancho de la tercera columna */
+  }
+  .table-ctabco th:nth-child(5), .table-ctabco td:nth-child(5) {
+    width: 100px; /* Ancho de la tercera columna */
+  }
+  .table-ctabco th:nth-child(6), .table-ctabco td:nth-child(6) {
+    width: 150px; /* Ancho de la tercera columna */
+  }
+  .table-ctabco th:nth-child(7), .table-ctabco td:nth-child(7) {
+    width: 50px; /* Ancho de la tercera columna */
+  }
+ 

@@ -1,0 +1,43 @@
+html, body {
+  height: 100%;
+  margin: 0; /* Remove default margin */
+  padding: 0; /* Remove default padding */
+
+}
+
+.table_diario {
+  border-collapse: collapse;
+  width: 1200px;
+  margin: 5px auto;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+}
+
+.table_diario th {
+  background-color: #39424e; /* Green background */
+  color: white; /* White text */
+  padding: 10px; /* Padding for better spacing */
+  text-align: left; /* Align text to the left */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Sombra sutil para profundidad */
+
+}  
+
+
+  
+  
+  .table_diario th:nth-child(1), .my-table td:nth-child(1) {
+    width: 140px; /* Ancho de la primera columna */
+
+  }
+  
+  .table_diario th:nth-child(2), .my-table td:nth-child(2) {
+    width: 1080px; /* Ancho de la segunda columna */
+  }
+  
+  .table_diario th:nth-child(3), .my-table td:nth-child(3) {
+    width: 320px; /* Ancho de la tercera columna */
+  }
+  .table_diario th:nth-child(4), .my-table td:nth-child(4) {
+    width: 320px; /* Ancho de la tercera columna */
+  }
+  

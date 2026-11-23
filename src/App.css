@@ -1,0 +1,122 @@
+/* App.css */
+
+/* Reset básico para consistencia */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px; /* Base para rem; el zoom del navegador ajustará esto automáticamente */
+}
+
+body {
+  font-family: Arial, sans-serif; /* O tu fuente preferida */
+  line-height: 1.5;
+  height: 100vh; /* Ocupa toda la altura de la pantalla */
+  overflow: hidden; /* Evita scroll global; el scroll estará en main-content */
+}
+
+/* Contenedor principal de la app */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* 100% del viewport height; se ajusta con zoom */
+  width: 100vw; /* 100% del viewport width */
+}
+
+/* Header fijo en la parte superior */
+header {
+  background-color: #f8f9fa; /* Color de fondo; ajusta según tu diseño */
+  border-bottom: 0.1rem solid #ddd; /* Borde fino en rem */
+  padding: 1rem; /* Espaciado relativo */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4rem; /* Altura fija en rem; se escala con zoom */
+  flex-shrink: 0; /* No se encoge */
+}
+
+/* Contenido principal: ocupa el espacio restante y tiene scroll vertical */
+.main-content {
+  flex: 1; /* Ocupa el espacio disponible entre header y footer */
+  overflow-y: auto; /* Scroll vertical si el contenido excede */
+  overflow-x: hidden; /* Evita scroll horizontal global */
+  padding: 1rem; /* Espaciado interno */
+  display: flex;
+  flex-direction: column;
+  gap: 1rem; /* Espacio entre slider y listado */
+}
+
+/* Slider: Asegura que sea responsive y se mantenga */
+.slider {
+  width: 100%; /* Ocupa todo el ancho disponible */
+  height: auto; /* Altura automática basada en contenido */
+  /* Si usas react-slick, configura responsive: true en el componente */
+  /* Para un slider simple, agrega overflow-x: auto si es horizontal */
+}
+
+/* Listado: Contenedor de la tabla */
+.listado {
+  width: 100%;
+  overflow-x: auto; /* Scroll horizontal para tabla en pantallas pequeñas */
+}
+
+/* Tabla en Listado.jsx: Hazla responsive */
+.listado table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem; /* Relativo; se ajusta con zoom */
+  min-width: 40rem; /* Ancho mínimo en rem para evitar colapso en zoom */
+}
+
+.listado th, .listado td {
+  padding: 0.5rem 1rem;
+  border: 0.05rem solid #ddd;
+  text-align: left;
+}
+
+.listado th {
+  background-color: #f4f4f4;
+  font-weight: bold;
+}
+
+/* Footer fijo en la parte inferior */
+footer {
+  background-color: #f8f9fa;
+  border-top: 0.1rem solid #ddd;
+  padding: 1rem;
+  text-align: center;
+  height: 3rem; /* Altura fija en rem */
+  flex-shrink: 0;
+}
+
+/* Media queries para pantallas pequeñas (ej. móviles) */
+@media (max-width: 768px) {
+  header {
+    height: 3rem; /* Reduce altura en móviles */
+    padding: 0.5rem;
+  }
+  
+  .main-content {
+    padding: 0.5rem;
+    gap: 0.5rem;
+  }
+  
+  .listado table {
+    font-size: 0.9rem; /* Reduce fuente para mejor ajuste */
+  }
+  
+  footer {
+    height: 2.5rem;
+    padding: 0.5rem;
+  }
+}
+
+/* Ajustes para zoom alto (opcional, si quieres tweaks específicos) */
+@media (min-resolution: 2dppx) { /* Para pantallas de alta densidad o zoom alto */
+  .listado table {
+    font-size: 0.95rem; /* Ajuste fino */
+  }
+}

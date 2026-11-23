@@ -1,0 +1,135 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Ocupa toda la altura de la ventana */
+  top: 0;
+}
+
+
+.text-amplio {
+  width: 100%; /* Ocupa el 100% del ancho del contenedor */
+  max-width: 700px; /* Pero no excederá 705 píxeles */
+  height: 50px; /* O el ancho que desees */
+  
+  align-self: start;
+}
+.form-container {
+  display: flex;
+  flex-direction: column;
+  width: 1200px; /* Ajusta el ancho según sea necesario */
+  margin-left: 50px;
+}
+.form-group {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  
+}
+
+.titulo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 5px;
+  margin-top:22px;
+  text-align: left;
+  width: 1050px; /* Ajusta el ancho de la etiqueta */
+  height: 30px;
+  background-color: #092a8b;
+  color: white;
+  font-size: 14px;
+  font: optional;
+}
+label {
+  text-align: right;
+  width: 100px; /* Ajusta el ancho de la etiqueta */
+  color: #2d5c8c;
+}
+
+input {
+  flex:1; /* Toma el espacio restante */
+  margin-left: 4px; /* Espacio entre la etiqueta y el input */
+  
+}
+
+
+.my-table th {
+  background-color: #39424e; /* Color de fondo para el encabezado */
+}
+
+
+.my-table th:nth-child(1), .my-table td:nth-child(1) {
+  width: 260px; /* Ancho de la primera columna */
+}
+
+.my-table th:nth-child(2), .my-table td:nth-child(2) {
+  width: 650px; /* Ancho de la segunda columna */
+}
+
+.my-table th:nth-child(3), .my-table td:nth-child(3) {
+  width: 250px; /* Ancho de la tercera columna */
+
+}
+.my-table th:nth-child(4), .my-table td:nth-child(4) {
+  width: 250px; /* Ancho de la tercera columna */
+ 
+}
+
+.my-tablead th {
+  background-color: #39424e; /* Color de fondo para el encabezado */
+}
+
+.my-tablead th:nth-child(1), .my-tablead td:nth-child(1) {
+  width: 270px; /* Ancho de la primera columna */
+}
+
+.my-tablead th:nth-child(2), .my-tablead td:nth-child(2) {
+  width: 1000px; /* Ancho de la segunda columna */
+}
+
+.my-tablead th:nth-child(3), .my-tablead td:nth-child(3) {
+  width: 250px; /* Ancho de la tercera columna */
+
+}
+.my-tablead th:nth-child(4), .my-tablead td:nth-child(4) {
+  width: 250px; /* Ancho de la tercera columna */
+ 
+}
+
+.my-tabletotal tr{
+  background-color: #39424e; /* Color de fondo para el encabezado */
+  color: white;
+  
+}
+
+.my-tabletotal th:nth-child(1), .my-tabletotal td:nth-child(1) {
+  width: 1100px; /* Ancho de la segunda columna */
+}
+
+.my-tabletotal th:nth-child(2), .my-tabletotal td:nth-child(2) {
+  width: 200px; /* Ancho de la segunda columna */
+}
+.my-tabletotal th:nth-child(3), .my-tabletotal td:nth-child(3) {
+  width: 200px; /* Ancho de la segunda columna */
+}
+
+
+
+
+.product-list {
+  width: 450px; /* Ancho de la segunda columna */
+  color:#092a8b;
+  font-size: 11px;
+}
+
+
+
+.message-box {
+  border: 1px solid #ccc;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 5px;
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}

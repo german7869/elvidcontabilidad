@@ -1,0 +1,190 @@
+html, body {
+    height: 100%;
+    margin: 0; /* Remove default margin */
+    padding: 0; /* Remove default padding */
+  }
+  
+  
+.dashboard-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Ocupa toda la altura de la ventana */
+    top: 0;
+    background-color: #F2EDED;
+    
+}
+
+.dashboard-header {
+    margin-bottom: 240px;
+}
+
+.dashboard-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #4A4A4A;
+}
+
+.contenido-cards {
+    margin-top:10px  ;
+    margin-left: 10px;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+   
+    display: grid;
+    grid-template-columns: repeat(3, 30%);
+}
+
+
+
+
+.cards-indices {
+    
+    width: 90%;
+    display: flex;
+    gap: 20px;
+    margin: 5px 0;
+    margin-left: 90px;  
+    display: grid;
+    border: none;
+    height: 70px;
+    grid-template-columns: repeat(5, 1fr);
+    
+}
+
+.gastos-card {
+    margin: 0 10px; /* Space on left and right */
+    background-color: white;
+    border-radius: 8px;
+    height: 135px;
+    margin-bottom: 10px;
+    
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    padding: 5px;
+    cursor: pointer;
+}
+
+.charts-container {
+    display: flex;
+    gap: 20px;
+    margin: 10px 0;
+}
+
+.chart {
+    flex: 1;
+    background-color: #F9F9F9;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.chart-title {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    width: 150px;
+}
+
+.chart-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+}
+
+.recent-transactions {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.transactions-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    border-bottom: 1px solid #E0E0E0;
+}
+
+.transactions-title {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.transactions-table {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+}
+
+.income {
+    color: green;
+}
+
+.expense {
+    color: red;
+}
+
+.income-label {
+    background-color: #DFFFD6;
+    color: green;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.expense-label {
+    background-color: #FFDDDD;
+    color: red;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.paid-label {
+    background-color: #D1E7DD;
+    color: #0F5132;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.pending-label {
+    background-color: #FFF3CD;
+    color: #856404;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.edit-button, .delete-button {
+    background: none;
+    border: none;
+    color: #007BFF;
+    cursor: pointer;
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.action-button {
+    background-color: #007BFF;
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.action-button:hover {
+    background-color: #0056b3;
+}

@@ -1,0 +1,681 @@
+html, body {
+    height: 100%;
+    margin: 0; /* Remove default margin */
+    padding: 0; /* Remove default padding */
+}
+.appaddfac {
+  height: 100vh;  /* O ajusta según tu layout */
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  
+  margin-left: 8.5em; /* Deja espacio para la sidebar */
+}
+  
+  .text-amplio {
+    width: 100%; /* Ocupa el 100% del ancho del contenedor */
+    max-width: 700px; /* Pero no excederá 705 píxeles */
+    height: 30px; /* O el ancho que desees */
+    
+    align-self: start;
+  }
+  .form-containers {
+   
+    flex-direction: column;
+    width: 1200px; /* Ajusta el ancho según sea necesario */
+    margin-left: 10px;
+
+   
+  }
+  .image-container {
+    display: flex;
+    flex-direction: row;
+    margin-left: 1px; /* Espaciado entre los botones */
+    
+    
+    cursor: pointer; /* Cambiar el cursor al pasar sobre el botón */
+    width: 450;
+
+}
+
+.icon-persona {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 42px;
+    padding: 5px;
+    color: white;
+    font-size: 10px;
+    background-color: #092a8b;
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+  .form-group {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    
+  }
+  .form-groupf {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    width: 150px;
+    
+  }
+  .form-groupc {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    width: 350px;
+    
+  }
+  
+  .cliente-inf {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    width: 50%;
+    margin-left: 100px;
+}
+
+
+
+  .eti-cabe {
+    display: flex;
+    flex-direction: row;
+    font-size: 10px;
+    justify-content: space-between;
+    text-align: left;
+    width: 100%;
+    
+  }
+
+  .dat-cabe-det {
+    display: flex;
+    flex-direction: column;
+    width: 98%;
+    margin-left: 5px;
+}
+.dat-cabe {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 95%;
+  margin-left: 100px;
+  margin-top: 5px;
+  padding: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  background-color: #fff;
+  border-radius: 5px;
+}
+
+
+  .dat-pie {
+    width: 92%;
+    display: flex;
+    flex-direction: row;
+    margin-top: 5px;
+    
+    margin-left: 100px;
+   
+  }
+  
+  .lab-numero {
+    font-size: 15px;
+    text-align: left;
+    padding: 0 10;
+    width: auto;
+  
+  }
+
+  .cliente-nombre {
+    font-size: 12px;
+  
+    color: black;
+   
+    display: flex;
+    align-items: center;
+
+    width: 450px; /* Más ancho para que quepan los íconos */
+    padding: 5px;
+    border-radius: 4px;
+    
+  }
+  label, input {
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+  }
+
+  .cliente-lab {
+   
+    text-align: right;
+    margin-left: 0;
+    width: 111px;
+   
+  }
+  .titulo-eti {
+    
+    width: auto;
+    
+    margin-left: 0;
+   
+  }
+
+  .cliente-input svg {
+    position: relative;
+    z-index: 1001; /* Más alto que la sidebar y header */
+    color: #092a8b;
+    cursor: pointer;
+    margin-left: 5px;
+  }
+  .total-factura {
+    position: sticky;
+    top: 3.5rem;
+    background-color: white; /* Fondo para que no se vea transparente */
+    z-index: 10; /* Para que esté encima de otros elementos */
+    padding: 10px 0;
+    border-bottom: 1px solid #ccc;
+  }
+  .content-container {
+    flex: 1; /* Ocupa el espacio restante */
+    overflow-y: auto; /* Scroll vertical cuando el contenido crece */
+    padding: 10px;
+   
+  }
+  .inf-concepto {
+    display: flex;
+    flex-direction: column;
+    width: 550px;
+    font-size: 12px;
+    margin-left: 100px;
+    margin-top: 5px;
+  }
+  .inf-totales {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Distribute space between items */
+    width: 100%;
+    color: black;
+    font-size: 15px;
+    
+  }
+  .numero-inf,.fechafactura, .cliente-inf, .saldo-inf {
+    flex: 1; /* Allow each section to grow equally */
+    margin: 0 10px; /* Add some margin for spacing */
+    box-sizing: border-box; /* Include padding and border in the element's total width */
+}
+.fechafactura {
+    display: flex;
+    flex-direction: row;
+    font-size: 10px;
+    height: auto;
+  }
+.cliente-inf {
+    display: flex;
+    flex-direction: column;
+   
+  }
+ 
+  .numero-inf {
+    display: flex;
+    flex-direction: row;
+
+  }
+  .saldo-inf {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: 30%;
+    margin-right: 100px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #092a8b;
+}
+.vendedor-inf {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  width: 50%;
+  margin-left: 20px;
+}
+
+  .nrofactura {
+    display: flex;
+    flex-direction: row;
+    width: auto;
+    font-size: 12px;
+    
+  }
+  
+ 
+  
+  .subtotal-total {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    width:  100%;
+  }
+  .labeltotal {
+    
+    width: 450px;
+    font-size: 15px;
+  }
+  .lab-fecha {
+    margin-top: 15px;
+    margin-left: 60px;
+    color: white;
+    width: 500px;
+    font-size: 14px;
+    text-align: left;
+    padding: 0 10,
+        
+  }
+  .valortotal {
+    
+    width: 450px;
+    font-size: 25px;
+  }
+  .titulo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 5px;
+    margin-top:22px;
+    text-align: left;
+    width: 1050px; /* Ajusta el ancho de la etiqueta */
+    height: 30px;
+    background-color: #092a8b;
+    color: white;
+    font-size: 14px;
+    font: optional;
+  }
+
+  label {
+    text-align: right;
+    width: 120px; /* Ajusta según necesidad */
+    font-size: 14px; /* Tamaño uniforme */
+    color: #2d5c8c;
+    display: inline-block;
+    margin-right: 8px;
+  }
+  
+  * Contenedores para alinear etiquetas e inputs en fila */
+.row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+  /* Inputs con texto alineado a la derecha para fecha, vendedor y cliente */
+input[type="date"],
+input[type="text"],
+input[type="number"] {
+  font-size: 14px;
+  text-align: right; /* Alinea texto a la derecha */
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+  input {
+    flex:1; /* Toma el espacio restante */
+    margin-left: 4px; /* Espacio entre la etiqueta y el input */
+    
+  }
+  
+  .detalle-table {
+   
+    width: 100%;
+    margin: 5px auto;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    
+  }
+
+  .detalle-table th {
+    background-color: #092a8b; /* Color de fondo para el encabezado */
+    color:white;
+  }
+  
+  
+  .detalle-table th:nth-child(1), .detalle-table td:nth-child(1) {
+    width: 550px; /* Ancho de la primera columna */
+  }
+  
+  .detalle-table th:nth-child(2), .detalle-table td:nth-child(2) {
+    width: 150px; /* Ancho de la segunda columna */
+  }
+  
+  .detalle-table th:nth-child(3), .detalle-table td:nth-child(3) {
+    width: 150px; /* Ancho de la tercera columna */
+  
+  }
+  .detalle-table th:nth-child(4), .detalle-table td:nth-child(4) {
+    width: 150px; /* Ancho de la tercera columna */
+   
+  }
+  
+  .detalle-tablead th {
+    background-color: #092a8b; /* Color de fondo para el encabezado */
+  }
+  
+  
+  .detalle-tablead th:nth-child(1), .detalle-tablead td:nth-child(1) {
+    width: 220px; /* Ancho de la primera columna */
+  }
+  
+  .detalle-tablead th:nth-child(2), .detalle-tablead td:nth-child(2) {
+    width: 450px; /* Ancho de la segunda columna */
+  }
+  
+  .detalle-tablead th:nth-child(3), .detalle-tablead td:nth-child(3) {
+    width: 150px; /* Ancho de la tercera columna */
+  
+  }
+  .detalle-tablead th:nth-child(4), .detalle-tablead td:nth-child(4) {
+    width: 150px; /* Ancho de la tercera columna */
+   
+  }
+  
+  .totales-table {
+    border-collapse: collapse;
+    width: 70%;
+    margin: 5px auto;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    
+    text-align: end;
+  }
+  
+  .totales-table td:nth-child(1),
+  .totales-table th:nth-child(1) {
+    width: 50px; /* Ancho de la primera columna */
+    
+    
+  }
+  
+  .totales-table   td:nth-child(2) ,
+  .totales-table   th:nth-child(2) 
+  {
+    width:150px; /* Ancho de la segunda columna */
+    text-align: end;
+  
+  }
+
+  .totales-table   td:nth-child(3) ,
+  .totales-table   th:nth-child(3) {
+    width: 150px; /* Ancho de la segunda columna */
+  
+  }
+  .totales-table   td:nth-child(4) ,
+  .totales-table   th:nth-child(4) {
+    width: 150px; /* Ancho de la segunda columna */
+  
+  }
+  .totales-table   td:nth-child(5) ,
+  .totales-table   th:nth-child(5) {
+    width: 150px; /* Ancho de la segunda columna */
+  
+  }
+  
+  
+  .vuelto{
+
+    font-size: 14px;
+    color: white;
+    
+  }
+  .fecha-cambio  {
+    width: 100%; /* Ancho de la primera columna */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; 
+    height: auto;
+   
+  }
+  .tr-cambio  {
+    display: flex;
+    flex-direction: column;
+    
+  }
+  .pagacon  {
+    background-color: #1A8F22; /* Verde */
+    color: white;
+    font-size: 20px; /* Más pequeño que antes */
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-align: right;
+    box-shadow: 0 0 10px rgba(26, 143, 34, 0.7);
+    margin-top: 15px;
+    
+  }
+  .product-list {
+    width: 250px; /* Ancho de la segunda columna */
+    font-size: 10px;
+    max-height: 200px;
+    overflow-y: 'auto';
+    border: 1px solid #ccc;
+    background-color: #fff;
+    position: 'absolute';
+    z-index:  1000 ;
+  }
+  .cliente-input {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 750px; /* Adjust as needed */
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    position: relative; /* Important: Allows absolute positioning of the list below */
+  }
+  .producto-input {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 700px; /* Adjust as needed */
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    position: relative; /* Important: Allows absolute positioning of the list below */
+  }
+  
+  
+  .cliente-list {
+  
+    width: 250px; /* Ancho de la segunda columna */
+    font-size: 10px;
+    max-height: 200px;
+    overflow-y: 'auto';
+    border: 1px solid #ccc;
+    background-color: #fff;
+    position: 'absolute';
+    z-index:  1000 ;
+  }
+  
+  
+  .cliente-item {
+    padding: 10px 15px; /* Added padding for better touch/click targets */
+    cursor: pointer;
+    border-bottom: 1px solid #eee; /* Separator lines */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s; /* Smooth hover */
+  }
+  .cliente-item:hover {
+    background-color: #f5f5f5; /* Hover effect */
+  }
+  .cliente-item:last-child {
+    border-bottom: none; /* No border on last item */
+  }
+  
+  
+  
+  .message-box {
+    border: 1px solid #ccc;
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 5px;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+  }
+  
+  .divider-line {
+    width: 95%;
+    margin: 20px auto;
+    border-bottom: 2px solid #092a8b;
+}
+.valor-rec {
+    background-color: #e6f0ff;
+    padding: 8px 12px;
+    border-radius: 5px;
+    color: #092a8b;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.info-header {
+  width: 100%;
+  margin-bottom: 0px;
+  border: 1px solid #e5e7eb; /* borde muy suave (gris claro) */
+  border-radius: 8px;
+  padding: 11px;
+  background-color: #f2f4fa;
+  flex: 2;
+  
+}
+
+
+
+.info-header .row:last-child {
+  border-bottom: none; /* quitar línea en la última fila */
+  
+}
+
+.cliente-info, .vendedor-inf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fecha-nro, .numero-factura,
+ .vendedor-info {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+
+}
+
+
+ .cliente-info, .saldo-info,
+ .total-ventas-info {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  
+}
+
+
+
+.numero-factura, .saldo-info, .total-ventas-info {
+  max-width: 45%;
+  text-align: right;
+}
+
+.titulo-eti {
+  font-weight: 600;
+  color: #092a8b;
+  font-size: 14px;
+}
+
+/* Recuadro para tabla detalle */
+.detalle-table {
+  border: 1px solid #e5e7eb; /* borde muy suave */
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+
+/* Recuadro para tabla totales */
+.totales-table {
+  font-size: 16px;
+  color: #1A8F22; /* Verde */
+  font-weight: 600;
+  border: 1px solid #1A8F22;
+  border-radius: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.totales-table th, .totales-table td {
+  border-bottom: 1px solid #f3f4f6; /* línea muy suave */
+  padding: 8px;
+}
+
+.totales-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Ajustes para botones y otros elementos si es necesario */
+/* Contenedor padre para info-header y totales */
+
+/* Contenedor padre para info-header y totales */
+
+
+/* Ajusta el ancho de info-header para que no ocupe todo */
+
+/* Contenedor de totales al lado derecho */
+.totales-container {
+  flex: 1;
+  border: 1px solid #e5e7eb; /* borde muy suave */
+  border-radius: 8px;
+  padding: 15px;
+  background-color: #fafafa;
+  font-size: 14px;
+  color: #092a8b;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Totales individuales con borde suave */
+.totales-item {
+  border: 1px solid #f3f4f6; /* línea muy suave */
+  border-radius: 6px;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  background-color: white;
+  line-height: 0.7; /* Reduce el interlineado */
+}
+
+/* Total general más pequeño y destacado */
+.tr-total {
+  background-color: #1A8F22; /* Verde */
+  color: white;
+  font-size: 20px; /* Más pequeño que antes */
+  font-weight: bold;
+  padding: 10px 20px;
+  border-radius: 8px;
+  text-align: right;
+  box-shadow: 0 0 10px rgba(26, 143, 34, 0.7);
+  margin-top: 15px;
+}
+.totales-container {
+  width: 30%;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tr-total {
+  font-weight: bold;
+  font-size: 1.2em;
+}

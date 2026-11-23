@@ -1,0 +1,24 @@
+
+/* src/components/ProductList.css */
+ 
+  .containerGraficar {
+    display: flex;
+    flex-direction: row;
+    width: 100%; /* O el ancho que desees */
+    overflow-x: auto; /* Para permitir el desplazamiento */
+    margin-left: 20px;
+    align-items: center; /* Centra horizontalmente */
+    height: auto; 
+
+    background-color: white;
+    padding: 0; /* Asegúrate de que no haya padding que empuje el contenido hacia abajo */
+    overflow-y: auto; /* Permite el desplazamiento si el contenido es demasiado largo */
+  }
+  
+   
+    h2 {
+      align-content: center;  
+      
+      color: #092a8b;
+    }
+    

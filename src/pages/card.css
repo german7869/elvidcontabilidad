@@ -1,0 +1,129 @@
+/* src/ExpenseCard.css */
+.accounting-card {
+    
+    display: flex;
+    flex-direction: column;
+    margin-top: 0px;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 1px rgba(0, 0, 0, 0.1);
+    
+}
+.accounting-cardif {
+    
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 3.8rem;
+    border: none;
+    
+    
+}
+.headerc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+}
+.icon-if {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 30px;
+    height: 29px;
+    padding: 5px;
+    color: white;
+    font-size: 10px;
+    
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+.tituloiconif {
+    display: flex;
+    flex-direction: row;
+    
+}
+
+.titleif {
+    font-size: 0.7rem;
+    width: 111px;
+}
+
+.amount {
+    top: 0px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 24px; /* Ajusta el tamaño de la cantidad */
+    color: black;
+    margin-bottom: 5px; /* Reduce el espacio entre la cantidad y el título */
+}
+.titlec {
+    font-size: 0.9rem; /* Ajusta el tamaño del título */
+    color: #4a4a4a;
+    margin-top: 0; /* Elimina el margen superior */
+    margin-bottom: 2px; /* Reduce el espacio entre la cantidad y el título */
+}.mesanterior {
+    font-size: 11px;
+    color:green;
+    
+}
+
+.dropdown {
+    position: relative;
+    display: inline-block;
+    font-size: 10px;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: white;
+    min-width: 100px;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.1);
+    z-index: 1;
+    border-radius: 0.5rem;
+    font-size: 10px;
+    right: 0;
+}
+
+.dropdown-content a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+}
+
+.dropdown-content a:hover {
+    background-color: #f8f9fa;
+    border-radius: 0.5rem;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+
+
+.amount h3 {
+    padding-top: 0px;
+    font-size: 17px;
+    color: #4a4a4a; /* Color gris */
+}
+.amount h1 {
+    padding-top: 0px;
+    font-size: 12px;
+    color:#39424e;
+}
+
+.amountif h1 {
+    padding-top: 0px;
+    width: 3rem;
+    font-size: 1.2rem;
+    color:#0b0b0b;
+
+}
+
+.amount p {
+    font-size: 0.75rem;
+    color: #6c757d; /* Color gris claro */
+}

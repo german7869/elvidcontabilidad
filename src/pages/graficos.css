@@ -1,0 +1,29 @@
+.charts-container {
+    display: flex;
+    justify-content: center; /* Center the chart horizontally */
+    align-items: center; /* Center the chart vertically */
+    flex-direction: column; /* Stack items vertically */
+    margin: 20px; /* Add some margin around the container */
+    padding: 20px; /* Add padding inside the container */
+    background-color: #f9f9f9; /* Light background color */
+    border-radius: 8px; /* Rounded corners */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+}
+
+.chart {
+    background-color: #ffffff; /* White background for the chart */
+    border-radius: 8px; /* Rounded corners for the chart */
+    padding: 15px; /* Padding inside the chart */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow for the chart */
+    transition: transform 0.2s; /* Smooth transition for hover effect */
+}
+
+.chart:hover {
+    transform: scale(1.02); /* Slightly enlarge the chart on hover */
+}
+
+p {
+    font-size: 16px; /* Font size for text */
+    color: #333; /* Dark text color for better readability */
+    text-align: center; /* Center text alignment */
+}

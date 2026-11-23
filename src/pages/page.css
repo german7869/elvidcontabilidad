@@ -1,0 +1,228 @@
+
+/* src/components/ProductList.css */
+html, body {
+  height: 100%;
+  margin: 0; /* Remove default margin */
+  padding: 0; /* Remove default padding */
+}
+.app {
+  width: 100vw; /* Mantiene el ancho completo de la ventana */
+  overflow: auto; /* Permite scroll si es necesario */
+  padding: 0;
+  height: 100vh; /* Cambié a 100vh para ocupar toda la altura de la ventana (mejor para responsive) */
+  top: 0;
+  position: relative; /* Base para elementos sticky dentro */
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  
+  align-items: center; /* Centrado horizontal */
+  height: calc(100vh - 170px); /* Ajusta la altura restando la del header (cambia 60px por la altura real de tu header) */
+  background-color:white;
+  padding: 0;
+  margin-top: 10; /* Sin margen extra */
+  margin-left: 280px; /* Agregado: Margen izquierdo para evitar superposición con el sidebar de 180px */
+  width: calc(100vw - 280px); /* Agregado: Ancho ajustado para ocupar el espacio restante */
+  /* Esto evita que se superponga al header sticky */
+}
+  
+  .formcontainer {
+    display: flex;
+     
+    flex-direction: column;
+  
+    background-color: black;
+    text-align: left;
+    flex: 1; /* Esto permite que el contenido principal ocupe el espacio restante */
+    padding: 0px; /* Espaciado interno */
+    
+  }
+  .formadd {
+    position: absolute; /* Posiciona el div en relación al contenedor */
+    top: 5px; /* Alineado a la parte superior */
+   
+      width: 100%; /* Ancho del input */
+    margin: 10px; /* Margen opcional */
+    background-color: white;
+    
+  }
+  .login {
+    position: absolute; /* Posiciona el div en relación al contenedor */
+    top: 5px; /* Alineado a la parte superior */
+    right: 150px; /* Alineado a la derecha */
+    margin: 14px; /* Margen opcional */
+    background-color: white;
+    
+  }
+
+  .consultar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    background-color: white; /* Light background for contrast */
+    padding: 0;
+    border: 1px solid #ccc; /* Add a visible border line around */
+    box-sizing: border-box; /* Ensure padding and border are included in width */
+    max-width: 600px;
+    margin: 20px auto;
+    font-family: Arial, sans-serif;
+  }
+  .consultar-header {
+    background-color: #42508d  ;
+    color: whitesmoke;
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    box-sizing: border-box;
+    border-bottom: 1px solid #606164  ;
+    user-select: none;
+    font-size: 17px
+  }
+  
+
+  
+  .consultar-content {
+    
+    padding: 5px; /* Set padding to 0 to remove space */
+    overflow-y: auto; /* Allows scrolling if content overflows */
+    height: 100%;
+    color:black;
+    overflow: 'auto' ;
+    max-height: '70vh';
+    
+}
+
+    
+
+  .search-filtro {
+    display: flex;
+     flex-direction: row;
+       width: 100%; /* O el ancho que desees */
+  }
+  .search-container {
+       display: flex;
+      flex-direction: row;
+      
+      
+  }
+  .search-input {
+    position: relative;
+    width: 60%; /* Ancho del input */
+  }
+  .informativo {
+    text-align: left;
+    right: 5px; /* Alineado a la derecha */
+    
+    font-size: 12px;
+    
+  }
+  
+    h1 {
+      margin-bottom: 5px;
+  
+    }
+    p {
+        margin-top: 20px; /* Adjust this value as needed */
+        font-size: 1.5em; /* Optional: Adjust font size */
+        font-weight: bold; /* Optional: Make it bold */
+    
+      }
+    
+    
+   
+    
+    .search-container {
+      position: relative;
+      width: 100%; /* Ancho del input */
+    }
+    .textbuscar {
+      width: 90%;
+      padding: 10px 40px 10px 20px; /* Espacio para el ícono */
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+    .login {
+       
+      width: 30%;
+      padding: 5px 40px 10px 50px; /* Espacio para el ícono */
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      font-size: 12px;
+      text-align: left;
+    }
+    
+    
+    
+        
+    .precio {
+      
+      font-size: 22px;
+      text-align: right;
+    }
+    .formgroup {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1px;
+    }
+  
+    .formbody{  
+      display: flex;
+      justify-content: flex-start; /* Alinea el contenido a la izquierda */
+      padding: 20px; 
+   }
+  
+    label { 
+      padding: 0px 5px;
+      text-align: left;
+      display: block;
+      margin-bottom: 8px;
+    }
+  
+    input,
+  textarea {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+    .imagen {
+      font-size: 1rem;
+      font-weight: bold;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  
+  .gallery-item {
+    width: 150px; /* Ancho del recuadro */
+    height: 110px; /* Alto del recuadro */
+    overflow: hidden; /* Oculta el desbordamiento */
+    border: 1px solid #ccc; /* Borde del recuadro */
+    border-radius: 8px; /* Esquinas redondeadas */
+  }
+  
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+  
+  }
+  .row1 {
+    
+    background-color: white ;
+  }
+  .row2 {
+   background-color: #f1f2f5 ;
+    
+  }
+  .row3 {
+    background-color: #f1f2f5 ;
+    color:  #42508d;
+   }
+

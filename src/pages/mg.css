@@ -1,0 +1,84 @@
+
+
+  .my-tablemg th {
+    background-color: #2d5c8c; /* Color de fondo para el encabezado */
+    border-collapse: collapse;
+    color: white,
+  }
+  
+
+  .my-tablemg th:nth-child(1), .my-tablemg td:nth-child(1) {
+    width: 110px; /* Ancho de la primera columna */
+    border: none;
+    text-align: left;
+  }
+  
+  .my-tablemg th:nth-child(2), .my-tablemg td:nth-child(2) {
+    width: 350px; /* Ancho de la segunda columna */
+    border: none;
+    text-align: left;
+  }
+  
+  .my-tablemg th:nth-child(3), .my-tablemg td:nth-child(3) {
+    width: 550px; /* Ancho de la tercera columna */
+    border: none;
+  }
+  .my-tablemg th:nth-child(4), .my-tablemg td:nth-child(4) {
+    width: 120px; /* Ancho de la tercera columna */
+        border: none;
+  }
+  
+  .my-tablemg th:nth-child(5), .my-tablemg td:nth-child(5) {
+    width: 120px; /* Ancho de la tercera columna */
+    
+    border: none;
+  }
+  
+  .my-tablemg th:nth-child(6), .my-tablemg td:nth-child(6) {
+    width: 150px; /* Ancho de la tercera columna */
+    
+    border: none;
+  }
+
+
+  .my-tablemgtotal  td:nth-child(1) {
+    width: 700px; /* Ancho de la primera columna */
+  }
+  
+  .my-tablemgtotal   td:nth-child(2) {
+    width: 150px; /* Ancho de la segunda columna */
+    background-color: #2d5c8c;
+    color: white;
+  }
+  
+  .my-tablemgtotal  td:nth-child(3) {
+    width: 150px; /* Ancho de la tercera columna */
+    background-color: #2d5c8c;
+    color: white;
+  }
+  .highlight-row {
+    background-color: #4d9c44 ;
+    font-size: 17px;
+    color: white; /* Change to your desired text color */
+  }
+  .nivel2 {
+    font-size: 16px;
+    background-color: #daf5d7;
+    color: black ; /* Change to your desired text color */
+  }
+  .nivel3 {
+    font-size: 15px;
+    background-color: #b2f7aa ;
+  }
+  .nivel4 {
+    font-size: 14px;
+    
+  }
+  .nivel5 {
+    font-size: 13px;
+    
+  }
+  .nivel6 {
+    font-size: 13px;
+    
+  }

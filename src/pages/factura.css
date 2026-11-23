@@ -1,0 +1,111 @@
+
+.factura_table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+    margin: 5px auto;
+    font-family: Arial, sans-serif;
+    
+  
+  font-size: 1rem; /* Relativo; se ajusta con zoom */
+  min-width: 40rem; /* Ancho mínimo en rem para evitar colapso en zoom */
+  }
+  
+  .factura_table th {
+    background-color: #092a8b; /* Green background */
+    color: white; /* White text */
+    padding: 10px; /* Padding for better spacing */
+    text-align: left; /* Align text to the left */
+  }
+  
+  .factura_table td {
+    padding: 5px;
+    border: 1px solid #ddd;
+    word-wrap: break-word;
+  }
+  
+  .button-container {
+      display: flex;
+      gap: 2px;
+  }
+  
+  .action-button {
+      padding: 5px 9px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 8px;
+      transition: background-color 0.3s;
+  }
+  .edit {
+      background-color: #4CAF50;
+      color: white;
+  }
+  .copiar {
+      background-color: #f44336;
+      color: white;
+  }
+  .view {
+      background-color: #2196F3;
+      color: white;
+  }
+  .action-button:hover {
+      opacity: 0.8;
+  }
+  
+  .factura_table {
+    border-collapse: collapse;
+    width: 1200px;
+    margin: 5px 12px;
+    font-family: Arial, sans-serif;
+  }
+  
+  .factura_table th {
+    background-color: #092a8b; /* Green background */
+    color: white; /* White text */
+    padding: 10px; /* Padding for better spacing */
+    text-align: left; /* Align text to the left */
+  }
+  
+  .factura_table td {
+    padding: 5px;
+    border: 1px solid #ddd;
+    color: black;
+    line-height: 1.4; /* Reduce line height */
+    font-size: 12px;
+  }
+  .factura_table th:nth-child(1), 
+  .factura_table td:nth-child(1) {
+    width: 100px;
+  }
+  .factura_table th:nth-child(2), 
+  .factura_table td:nth-child(2) {
+      width: 110px;
+  }
+  .factura_table th:nth-child(3), 
+  .factura_table td:nth-child(3) {
+      width: 210px;
+  }
+  .factura_table th:nth-child(4), 
+  .factura_table td:nth-child(4) {
+      width: 100px;
+  }
+  .factura_table th:nth-child(5), 
+  .factura_table td:nth-child(5) {
+      width: 100px;
+  }
+
+  .factura_table th:nth-child(6), 
+  .factura_table td:nth-child(6) {
+      width: 100px;
+  }
+  .factura_table th:nth-child(7), 
+  .factura_table td:nth-child(7) {
+      width: 100px;
+  }
+  .factura_table th:nth-child(8), 
+  .factura_table td:nth-child(8) {
+      width: 10px;
+  }
+
+  
