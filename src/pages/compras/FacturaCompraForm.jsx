@@ -122,6 +122,137 @@ const amount = (value) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
+const xmlChildren = (node, name) =>
+  Array.from(node?.children ?? []).filter((child) => child.localName === name);
+
+const xmlChild = (node, name) => xmlChildren(node, name)[0] ?? null;
+
+const xmlValue = (node, name) => xmlChild(node, name)?.textContent?.trim() ?? '';
+
+const parseXmlDocument = (text) => {
+  const document = new DOMParser().parseFromString(text, 'application/xml');
+  if (document.getElementsByTagName('parsererror').length) {
+    throw new Error('El archivo no contiene XML válido.');
+  }
+  return document;
+};
+
+const xmlNumber = (value, label, optional = false) => {
+  const normalized = String(value ?? '').trim();
+  if (!normalized && optional) return 0;
+  const parsed = Number(normalized);
+  if (!normalized || !Number.isFinite(parsed) || parsed < 0) {
+    throw new Error(`El XML contiene un valor inválido para ${label}.`);
+  }
+  return parsed;
+};
+
+const sriDateToInput = (value) => {
+  const match = String(value ?? '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) throw new Error('La fecha de emisión del XML no tiene formato DD/MM/AAAA.');
+  const [, day, month, year] = match;
+  const parsed = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  if (
+    parsed.getUTCFullYear() !== Number(year)
+    || parsed.getUTCMonth() + 1 !== Number(month)
+    || parsed.getUTCDate() !== Number(day)
+  ) {
+    throw new Error('La fecha de emisión del XML no es válida.');
+  }
+  return `${year}-${month}-${day}`;
+};
+
+const parsePurchaseXml = (text) => {
+  let document = parseXmlDocument(text);
+  let authorizationNumber = '';
+  if (document.documentElement.localName === 'autorizacion') {
+    const authorizationStatus = xmlValue(document.documentElement, 'estado').toUpperCase();
+    if (authorizationStatus !== 'AUTORIZADO') {
+      throw new Error(`El comprobante no está autorizado por el SRI (estado: ${authorizationStatus || 'no indicado'}).`);
+    }
+    authorizationNumber = xmlValue(document.documentElement, 'numeroAutorizacion');
+    const invoiceXml = xmlValue(document.documentElement, 'comprobante');
+    if (!invoiceXml) throw new Error('El XML de autorización no contiene el comprobante.');
+    document = parseXmlDocument(invoiceXml);
+  }
+
+  const root = document.documentElement;
+  if (root.localName !== 'factura') {
+    throw new Error('El XML debe corresponder a una factura electrónica del SRI.');
+  }
+
+  const taxInfo = xmlChild(root, 'infoTributaria');
+  const invoiceInfo = xmlChild(root, 'infoFactura');
+  if (!taxInfo || !invoiceInfo) {
+    throw new Error('El XML no contiene los datos tributarios y de factura requeridos.');
+  }
+
+  const series = [
+    xmlValue(taxInfo, 'estab'),
+    xmlValue(taxInfo, 'ptoEmi'),
+    xmlValue(taxInfo, 'secuencial'),
+  ];
+  if (series.some((part) => !/^\d{1,9}$/.test(part))) {
+    throw new Error('El XML no contiene establecimiento, punto de emisión y secuencial válidos.');
+  }
+
+  const detailsNode = xmlChild(root, 'detalles');
+  const detailNodes = xmlChildren(detailsNode, 'detalle');
+  if (!detailNodes.length) throw new Error('La factura XML no contiene líneas de detalle.');
+
+  const details = detailNodes.map((detailNode, index) => {
+    const quantity = xmlNumber(xmlValue(detailNode, 'cantidad'), `cantidad de la línea ${index + 1}`);
+    const unitPrice = xmlNumber(xmlValue(detailNode, 'precioUnitario'), `precio de la línea ${index + 1}`);
+    if (quantity <= 0) throw new Error(`La cantidad de la línea ${index + 1} debe ser mayor a cero.`);
+    const discount = xmlNumber(xmlValue(detailNode, 'descuento'), `descuento de la línea ${index + 1}`, true);
+    const taxes = xmlChildren(xmlChild(detailNode, 'impuestos'), 'impuesto');
+    let vatRate = 0;
+    let otherTaxRate = 0;
+    taxes.forEach((tax) => {
+      const base = xmlNumber(xmlValue(tax, 'baseImponible'), `base imponible de la línea ${index + 1}`, true);
+      const taxAmount = xmlNumber(xmlValue(tax, 'valor'), `impuesto de la línea ${index + 1}`, true);
+      const rateText = xmlValue(tax, 'tarifa');
+      const rate = rateText
+        ? xmlNumber(rateText, `tarifa de la línea ${index + 1}`)
+        : (base > 0 ? taxAmount / base * 100 : 0);
+      if (xmlValue(tax, 'codigo') === '2') vatRate += rate;
+      else otherTaxRate += rate;
+    });
+
+    return {
+      productCode: xmlValue(detailNode, 'codigoPrincipal'),
+      alternateCode: xmlValue(detailNode, 'codigoAuxiliar'),
+      description: xmlValue(detailNode, 'descripcion'),
+      quantity,
+      unitPrice,
+      discount,
+      vatRate,
+      otherTaxRate,
+    };
+  });
+
+  const paymentNodes = xmlChildren(xmlChild(invoiceInfo, 'pagos'), 'pago');
+  const payments = paymentNodes.map((paymentNode, index) => ({
+    sriCode: xmlValue(paymentNode, 'formaPago'),
+    value: xmlNumber(xmlValue(paymentNode, 'total'), `forma de pago ${index + 1}`),
+  }));
+  const observation = xmlChildren(xmlChild(root, 'infoAdicional'), 'campoAdicional')
+    .find((field) => field.getAttribute('nombre')?.toLowerCase() === 'observaciones')
+    ?.textContent?.trim() ?? '';
+
+  return {
+    supplierRuc: xmlValue(taxInfo, 'ruc'),
+    accessKey: authorizationNumber || xmlValue(taxInfo, 'claveAcceso'),
+    supplierName: xmlValue(taxInfo, 'razonSocial'),
+    documentType: xmlValue(taxInfo, 'codDoc'),
+    date: sriDateToInput(xmlValue(invoiceInfo, 'fechaEmision')),
+    series,
+    observation,
+    details,
+    payments,
+  };
+};
+
 const currency = (value) =>
   new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' }).format(amount(value));
 
@@ -277,6 +408,9 @@ const FacturaCompraForm = ({ editing = false }) => {
   const [expandedDetails, setExpandedDetails] = useState([]);
   const [saveNotice, setSaveNotice] = useState('');
   const [createdInvoiceId, setCreatedInvoiceId] = useState('');
+  const [xmlImportNotice, setXmlImportNotice] = useState('');
+  const [authorizationNumber, setAuthorizationNumber] = useState('');
+  const [activeTab, setActiveTab] = useState('products');
   const incomeTaxRetentions = retentions.filter(isIncomeTaxRetention);
   const vatRetentions = retentions.filter(isVatRetention);
 
@@ -374,9 +508,133 @@ const FacturaCompraForm = ({ editing = false }) => {
     };
   }, [editing, id]);
 
+  const importXml = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    setError('');
+    setXmlImportNotice('');
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.xml')) {
+      setError('Selecciona el XML de la factura electrónica.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('El XML supera el tamaño máximo permitido de 5 MB.');
+      return;
+    }
+
+    try {
+      const parsed = parsePurchaseXml(await file.text());
+      const supplierRuc = String(parsed.supplierRuc).replace(/\D/g, '');
+      const provider = supplierRuc
+        ? providers.find((item) =>
+          String(item.ruc ?? item.ruc_emisor ?? '').replace(/\D/g, '') === supplierRuc
+        )
+        : null;
+      const importedDetails = parsed.details.map((line) => {
+        const codes = [line.productCode, line.alternateCode].filter(Boolean).map(String);
+        const product = products.find((item) => codes.includes(String(productCode(item))));
+        const unitValue = product
+          ? primaryKeyValue(product.unidad_medida ?? product.unidad)
+          : '';
+        const unit = units.find((item) => String(recordId(item)) === String(unitValue));
+        const grossValue = line.quantity * line.unitPrice;
+        return {
+          ...emptyDetail(),
+          producto: product ? String(productId(product)) : '',
+          unidad_medida: unit ? String(recordId(unit)) : '',
+          cantidad: String(line.quantity),
+          costo: String(line.unitPrice),
+          pre_lista: String(line.unitPrice),
+          val_descuento: String(line.discount),
+          por_descuento: grossValue ? String(line.discount * 100 / grossValue) : '0',
+          valor: String(grossValue),
+          por_impuesto_iva: String(line.vatRate),
+          por_impuesto: String(line.otherTaxRate),
+          xmlDescription: line.description,
+          xmlProductCode: line.productCode || line.alternateCode,
+        };
+      });
+      const importedPayments = parsed.payments.map((payment) => {
+        const method = paymentMethods.find((item) =>
+          String(item.codigo_sri ?? item.codigo) === String(payment.sriCode)
+        );
+        return {
+          ...emptyPayment(),
+          forma_pago: method ? String(method.codigo) : '',
+          valor: String(payment.value),
+          xmlPaymentCode: payment.sriCode,
+        };
+      });
+      const observation = [
+        parsed.observation,
+        parsed.accessKey ? `Clave SRI ${parsed.accessKey}` : '',
+      ].filter(Boolean).join(' · ').slice(0, 150);
+      setAuthorizationNumber(parsed.accessKey);
+
+      setInvoice((current) => ({
+        ...current,
+        fecha_emision: parsed.date,
+        proveedor: provider ? String(provider.codigo ?? provider.id) : current.proveedor,
+        numero: String(Number(parsed.series[2])),
+        numero_secuencial: parsed.series[2],
+        punto_emision: parsed.series[1],
+        codigo_establecimiento: parsed.series[0],
+        tipo_comprobante: parsed.documentType || current.tipo_comprobante,
+        observacion: observation || current.observacion,
+      }));
+      setDetails(importedDetails);
+      setPayments(importedPayments);
+      setExpandedDetails(importedDetails.map((_, index) => index));
+      setFiscalFieldsOpen(!invoice.documento);
+      setActiveTab('products');
+
+      const warnings = [];
+      if (!provider) {
+        warnings.push(`No se encontró un proveedor registrado con RUC ${parsed.supplierRuc} (${parsed.supplierName}); selecciónalo manualmente.`);
+      }
+      if (!invoice.documento) {
+        warnings.push('Ingresa el código interno de documento: el código SRI no lo reemplaza.');
+      }
+      const unmatchedProducts = importedDetails.filter((detail) => !detail.producto).length;
+      if (unmatchedProducts) {
+        warnings.push(`${unmatchedProducts} producto(s) no coincidieron con el catálogo; selecciónalos manualmente.`);
+      }
+      const missingUnits = importedDetails.filter((detail) => detail.producto && !detail.unidad_medida).length;
+      if (missingUnits) {
+        warnings.push(`${missingUnits} unidad(es) de medida no se pudieron inferir; selecciónalas manualmente.`);
+      }
+      if (importedDetails.length) {
+        warnings.push('Selecciona los códigos de retención de renta e IVA requeridos; el XML de factura no los incluye.');
+      }
+      const unmatchedPayments = importedPayments.filter((payment) => !payment.forma_pago).length;
+      if (unmatchedPayments) {
+        warnings.push(`${unmatchedPayments} forma(s) de pago del XML no coinciden con la configuración; selecciónalas manualmente.`);
+      }
+      setXmlImportNotice(`XML ${file.name} leído. ${warnings.join(' ')}`.trim());
+    } catch (parseError) {
+      console.error('Error al importar XML de compra:', parseError);
+      setError(`No se pudo leer el XML de compra. ${parseError.message || 'Verifica que sea una factura electrónica válida.'}`);
+    }
+  };
+
   const updateInvoice = (event) => {
     const { name, value } = event.target;
     setInvoice((current) => ({ ...current, [name]: value }));
+  };
+
+  const updateInvoiceSeries = (event) => {
+    const [establishment = '', emissionPoint = '', sequence = ''] = event.target.value.split('-');
+    const cleanEstablishment = establishment.replace(/\D/g, '').slice(0, 3);
+    const cleanEmissionPoint = emissionPoint.replace(/\D/g, '').slice(0, 3);
+    const cleanSequence = sequence.replace(/\D/g, '').slice(0, 9);
+    setInvoice((current) => ({
+      ...current,
+      codigo_establecimiento: cleanEstablishment,
+      punto_emision: cleanEmissionPoint,
+      numero_secuencial: cleanSequence,
+      numero: cleanSequence ? String(Number(cleanSequence)) : '',
+    }));
   };
 
   const updateDetail = (index, event) => {
@@ -434,6 +692,11 @@ const FacturaCompraForm = ({ editing = false }) => {
   const addPayment = () => setPayments((current) => [...current, emptyPayment()]);
 
   const summary = summarizeDetails(details);
+  const invoiceSeries = [
+    invoice.codigo_establecimiento,
+    invoice.punto_emision,
+    invoice.numero_secuencial,
+  ].join('-');
   const total = Math.max(0, summary.subtotal - summary.discount) +
     summary.iva + summary.otherTax;
   const netPayable = Math.max(0, total - summary.retentionFte - summary.retentionIva);
@@ -441,8 +704,9 @@ const FacturaCompraForm = ({ editing = false }) => {
 
   const saveInvoice = async (event) => {
     event.preventDefault();
+    const invalidSeries = !/^\d{3}-\d{3}-\d{9}$/.test(invoiceSeries);
     const missingHeaderFields = !invoice.proveedor || !invoice.fecha_emision || !invoice.numero ||
-      !invoice.fecha_registro ||
+      !invoice.fecha_registro || invalidSeries ||
       textFields.some((field) => field.required && !String(invoice[field.name] || '').trim());
     const missingDetailFields = !details.length || details.some((detail) =>
       !detail.producto || !detail.unidad_medida ||
@@ -458,9 +722,16 @@ const FacturaCompraForm = ({ editing = false }) => {
     );
     if (missingHeaderFields || missingDetailFields || invalidPayments) {
       if (missingHeaderFields) setFiscalFieldsOpen(true);
-      if (missingDetailFields) setExpandedDetails(details.map((_, index) => index));
+      if (missingDetailFields) {
+        setExpandedDetails(details.map((_, index) => index));
+        setActiveTab('products');
+      } else if (invalidPayments) {
+        setActiveTab('payments');
+      }
       setError(missingHeaderFields
-        ? 'Completa los datos obligatorios del comprobante y los datos fiscales.'
+        ? invalidSeries
+          ? 'El número de documento debe tener el formato 001-001-000000001.'
+          : 'Completa los datos obligatorios del comprobante y los datos fiscales.'
         : missingDetailFields
           ? 'Completa producto, unidad, códigos de retención y porcentajes enteros entre 0 y 100.'
           : 'Completa la forma de pago y un valor mayor a cero, o elimina la línea incompleta.');
@@ -574,14 +845,60 @@ const FacturaCompraForm = ({ editing = false }) => {
         {error && <div className="error" role="alert">{error}</div>}
         {retentionError && <div className="tax-report-note" role="status">{retentionError}</div>}
         {saveNotice && <div className="tax-report-note" role="status">{saveNotice}</div>}
+        {xmlImportNotice && <div className="tax-report-note" role="status">{xmlImportNotice}</div>}
         {loading ? <p>Cargando datos...</p> : (
           <form className="form-container purchase-form" onSubmit={saveInvoice} noValidate>
             <div className="purchase-form-main">
               <section className="tax-report-section purchase-header-section">
-                <h2>Datos de la compra</h2>
-                <div className="purchase-form-grid">
-                  <div className="form-group">
-                    <label htmlFor="purchase-provider">Proveedor *</label>
+                <h2>Datos generales</h2>
+                <div className="purchase-document-grid">
+                  <div className="form-group purchase-header-half">
+                    <label htmlFor="purchase-date">Fecha de emisión *</label>
+                    <input id="purchase-date" name="fecha_emision" type="date" value={invoice.fecha_emision} onChange={updateInvoice} required />
+                  </div>
+                  <div className="form-group purchase-header-half">
+                    <label htmlFor="purchase-tipo_comprobante">Tipo comprobante SRI *</label>
+                    <input
+                      id="purchase-tipo_comprobante"
+                      name="tipo_comprobante"
+                      value={invoice.tipo_comprobante}
+                      onChange={updateInvoice}
+                      maxLength="2"
+                    />
+                  </div>
+                  <div className="form-group purchase-header-half">
+                    <label htmlFor="purchase-series">Número de documento *</label>
+                    <div className="purchase-series-control">
+                      <input
+                        id="purchase-series"
+                        className="purchase-series-input"
+                        value={invoiceSeries}
+                        onChange={updateInvoiceSeries}
+                        maxLength="17"
+                        placeholder="001-001-000000001"
+                        required
+                      />
+                      {!editing && (
+                        <div className="purchase-xml-control">
+                          <input
+                            id="purchase-xml-file"
+                            className="purchase-xml-file-input"
+                            type="file"
+                            accept=".xml,application/xml,text/xml"
+                            onChange={importXml}
+                          />
+                          <label className="action-button" htmlFor="purchase-xml-file">Cargar XML</label>
+                        </div>
+                      )}
+                    </div>
+                    <small>Establecimiento - punto de emisión - secuencial</small>
+                  </div>
+                  <div className="form-group purchase-header-half">
+                    <label htmlFor="purchase-authorization">Autorización</label>
+                    <input id="purchase-authorization" value={authorizationNumber} readOnly placeholder="Se completa al cargar XML" />
+                  </div>
+                  <div className="form-group purchase-header-half">
+                    <label htmlFor="purchase-provider">Persona / proveedor *</label>
                     <select id="purchase-provider" name="proveedor" value={invoice.proveedor} onChange={updateInvoice} required>
                       <option value="">Selecciona proveedor</option>
                       {providers.map((provider) => {
@@ -594,15 +911,22 @@ const FacturaCompraForm = ({ editing = false }) => {
                       })}
                     </select>
                   </div>
-                  <div className="form-group">
-                    <label htmlFor="purchase-date">Fecha</label>
-                    <input id="purchase-date" name="fecha_emision" type="date" value={invoice.fecha_emision} onChange={updateInvoice} required />
+                  <div className="form-group purchase-header-half">
+                    <label htmlFor="purchase-document">Código interno de documento *</label>
+                    <input
+                      id="purchase-document"
+                      name="documento"
+                      value={invoice.documento}
+                      onChange={updateInvoice}
+                      maxLength="5"
+                      required
+                    />
                   </div>
-                  <div className="form-group">
-                    <label htmlFor="purchase-number">Número de factura *</label>
-                    <input id="purchase-number" name="numero" type="number" value={invoice.numero} onChange={updateInvoice} required />
+                  <div className="form-group purchase-header-half">
+                    <label htmlFor="purchase-fecha_registro">Fecha de registro *</label>
+                    <input id="purchase-fecha_registro" name="fecha_registro" type="date" value={invoice.fecha_registro} onChange={updateInvoice} required />
                   </div>
-                  <div className="form-group purchase-note-field">
+                  <div className="form-group purchase-header-full">
                     <label htmlFor="purchase-observation">Nota</label>
                     <input
                       id="purchase-observation"
@@ -620,24 +944,8 @@ const FacturaCompraForm = ({ editing = false }) => {
                   open={fiscalFieldsOpen}
                   onToggle={(event) => setFiscalFieldsOpen(event.currentTarget.open)}
                 >
-                  <summary>Datos fiscales y de pago</summary>
+                  <summary>Valores contables y pagos directos</summary>
                   <div className="purchase-form-grid">
-                    {textFields.map((field) => (
-                      <div className="form-group" key={field.name}>
-                        <label htmlFor={`purchase-${field.name}`}>{field.label}</label>
-                        <input
-                          id={`purchase-${field.name}`}
-                          name={field.name}
-                          value={invoice[field.name]}
-                          onChange={updateInvoice}
-                          maxLength={field.maxLength}
-                        />
-                      </div>
-                    ))}
-                    <div className="form-group">
-                      <label htmlFor="purchase-fecha-registro">Fecha de registro</label>
-                      <input id="purchase-fecha-registro" name="fecha_registro" type="date" value={invoice.fecha_registro} onChange={updateInvoice} required />
-                    </div>
                     {[
                       ['subtotal', 'Subtotal', summary.subtotal],
                       ['subtotal_cer', 'Base 0%', summary.zeroBase],
@@ -678,9 +986,35 @@ const FacturaCompraForm = ({ editing = false }) => {
                 </details>
               </section>
 
-              <section className="tax-report-section">
+              <nav className="purchase-tabs" role="tablist" aria-label="Secciones de la compra">
+                {[
+                  ['products', `Productos (${details.length})`],
+                  ['payments', `Formas de pago (${payments.length})`],
+                ].map(([tab, label]) => (
+                  <button
+                    key={tab}
+                    id={`purchase-tab-${tab}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab}
+                    aria-controls={`purchase-panel-${tab}`}
+                    className={activeTab === tab ? 'active' : ''}
+                    onClick={() => setActiveTab(tab)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+
+              {activeTab === 'products' && (
+              <section
+                id="purchase-panel-products"
+                role="tabpanel"
+                aria-labelledby="purchase-tab-products"
+                className="tax-report-section purchase-tab-panel"
+              >
                 <div className="purchase-detail-heading">
-                  <h2>Agregar línea</h2>
+                  <h2>Productos</h2>
                   <button type="button" className="action-button" onClick={addDetail}>
                     + Añadir producto
                   </button>
@@ -693,6 +1027,12 @@ const FacturaCompraForm = ({ editing = false }) => {
                     <div className="purchase-line-grid">
                       <div className="form-group purchase-product-field">
                         <label htmlFor={`detail-${index}-producto`}>Producto *</label>
+                        {detail.xmlDescription && (
+                          <small>
+                            XML: {detail.xmlDescription}
+                            {detail.xmlProductCode ? ` · Código ${detail.xmlProductCode}` : ''}
+                          </small>
+                        )}
                         <select
                           id={`detail-${index}-producto`}
                           value={detail.producto}
@@ -788,9 +1128,12 @@ const FacturaCompraForm = ({ editing = false }) => {
                     <details
                       className="purchase-advanced-fields purchase-line-advanced"
                       open={expandedDetails.includes(index)}
-                      onToggle={(event) => setExpandedDetails((current) => event.currentTarget.open
-                        ? [...new Set([...current, index])]
-                        : current.filter((value) => value !== index))}
+                      onToggle={(event) => {
+                        const isOpen = event.currentTarget.open;
+                        setExpandedDetails((current) => isOpen
+                          ? [...new Set([...current, index])]
+                          : current.filter((value) => value !== index));
+                      }}
                     >
                       <summary>Descuentos, impuestos y retenciones</summary>
                       <div className="purchase-form-grid">
@@ -852,8 +1195,15 @@ const FacturaCompraForm = ({ editing = false }) => {
                   </fieldset>
                 ))}
               </section>
+              )}
 
-              <section className="tax-report-section">
+              {activeTab === 'payments' && (
+              <section
+                id="purchase-panel-payments"
+                role="tabpanel"
+                aria-labelledby="purchase-tab-payments"
+                className="tax-report-section purchase-tab-panel"
+              >
                 <div className="purchase-detail-heading">
                   <h2>Formas de pago</h2>
                   <button type="button" className="action-button" onClick={addPayment}>
@@ -897,6 +1247,7 @@ const FacturaCompraForm = ({ editing = false }) => {
                   </div>
                 ))}
               </section>
+              )}
 
               <div className="purchase-form-actions">
                 <Link className="action-button" to="/compras">Cancelar</Link>
@@ -917,7 +1268,7 @@ const FacturaCompraForm = ({ editing = false }) => {
               <div className="purchase-summary-total"><span>Total factura</span><strong>{currency(total)}</strong></div>
               <div className="purchase-summary-net"><span>Neto luego de retenciones</span><strong>{currency(netPayable)}</strong></div>
               <div><span>Saldo por pagar</span><strong>{currency(Math.max(0, netPayable - paymentsTotal))}</strong></div>
-              <p>Las retenciones se registran en cada detalle de compra.</p>
+              <p>Las retenciones se configuran en cada detalle de producto.</p>
             </aside>
           </form>
         )}
