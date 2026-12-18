@@ -73,7 +73,7 @@ const AsientosForm = () => {
     // Obtener la lista de inspectores desde la API
     const fetchDocumentos = async () => {
       try {
-        const response = await axiosInstance.get('/configuraciones/documento_list/');
+        const response = await axiosInstance.get('/contabilidad/asientos_diario_list/');
         setDocumento(response.data);
 
       } catch (error) {
@@ -819,7 +819,7 @@ const handlecuentatChange = (index, event) => {
 
               <div style={{ display: 'flex', justifyContent: 'left', marginTop: '10px' }}>
                 <button
-                class="action-button button_opcion"
+                className="action-button button_opcion"
                   type="button"
                   
                   onClick={addRow}

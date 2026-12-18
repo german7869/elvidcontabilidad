@@ -72,7 +72,7 @@ const SaldosCtames = () => {
     e.preventDefault();
     setsolicitarReporte(true);
     try {
-        const response = await axiosInstance.get('/contabilidad/asiento_ctas/');
+        const response = await axiosInstance.get('/contabilidad/asientos_detalle_list/');
         
         const datosFiltrados = response.data.filter(item => 
           item.cabecera.some(cab => cab.cuenta === cuenta)
@@ -292,7 +292,7 @@ doc.setFontSize(12);
             />
           </div>
           <div >
-          <button  onClick={consultarReporte}  class="action-button button_opcion"  >CONSULTAR</button>
+          <button  onClick={consultarReporte}  className="action-button button_opcion"  >CONSULTAR</button>
           </div>
           <div>
           {error && <p>{error}</p>}

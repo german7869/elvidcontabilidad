@@ -1,7 +1,21 @@
 import './App.css';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import React, { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, NavLink, useLocation } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
 import Footer from './componets/footer';
+import logo from './assets/logo.png';
+import {
+  FiBookOpen,
+  FiBriefcase,
+  FiChevronDown,
+  FiFileText,
+  FiGrid,
+  FiMenu,
+  FiPackage,
+  FiRepeat,
+  FiSettings,
+  FiUser,
+  FiX,
+} from 'react-icons/fi';
 
 // Import your pages here
 import AsientosDiario from './pages/Asientosdiario';
@@ -46,6 +60,18 @@ import Tiposretencion from './pages/Configuraciones/TiposRetencion';
 import FacturaVenta from './pages/ventas/FacturaVenta';
 import AddFactura from './pages/ventas/AddFactura';
 import Dashboard from './pages/dashboard';
+import FacturaCompraList from './pages/compras/FacturaCompraList';
+import FacturaCompraForm from './pages/compras/FacturaCompraForm';
+import ImportarComprasSRI from './pages/compras/ImportarComprasSRI';
+import DashboardCompras from './pages/compras/ComprasDashboard';
+import ProveedorList from './pages/compras/ProveedorList';
+import ProveedorForm from './pages/compras/ProveedorForm';
+import ProveedorMovimientos from './pages/compras/ProveedorMovimientos';
+import TaxReportPage from './pages/tributacion/TaxReportPage';
+import Ats from './pages/tributacion/ats';
+import Formulario103 from './pages/tributacion/formularios103';
+import Formulario104 from './pages/tributacion/formulario104';
+import Productos from './pages/inventarios/Productos';
 
 
 const menuData = {
@@ -181,8 +207,16 @@ const menuData = {
       icon: "📋",
       submenu: [
         {
+          title: "Dashboard de compras",
+          link: "/DashboardCompras",
+        },
+        {
           title: "Facturas Proveedores",
           link: "/compras",
+        },
+        {
+          title: "Retenciones efectuadas",
+          link: "/RetencionesCompras",
         },
         {
           title: "Proveedores",
@@ -310,7 +344,7 @@ const menuData = {
    },
  ],
  Tributacion: [
-  {title: "dashboard", link: "/dashboard" },
+  {title: "Resumen tributario", link: "/DashboardTributacion" },
   {title: "Formulario 104", link: "/formulario104" }, 
   {title: "Formulario 103", link: "/formulario103" },
   {title: "Ats", link: "/ats" },
@@ -341,149 +375,190 @@ const menuData = {
   ],
 };
 
-const MenuItem = ({ item, depth = 0 }) => {
-  const [open, setOpen] = useState(false);
-  const hasSubmenu = item.submenu && item.submenu.length > 0;
+const moduleLabels = {
+  dashboard: 'Inicio',
+  Transacciones: 'Transacciones',
+  Inventarios: 'Inventarios',
+  contabilidad: 'Contabilidad',
+  bancos: 'Bancos',
+  Tributacion: 'Tributación',
+  configuraciones: 'Configuración',
+};
+
+const moduleIcons = {
+  dashboard: FiGrid,
+  Transacciones: FiRepeat,
+  Inventarios: FiPackage,
+  contabilidad: FiBookOpen,
+  bancos: FiBriefcase,
+  Tributacion: FiFileText,
+  configuraciones: FiSettings,
+};
+
+const containsPath = (item, pathname) => (
+  (item.link && (pathname === item.link || pathname.startsWith(`${item.link}/`))) ||
+  item.submenu?.some((child) => containsPath(child, pathname))
+);
+
+const MenuItem = ({ item, depth = 0, pathname, onNavigate }) => {
+  const hasSubmenu = Boolean(item.submenu?.length);
+  const [open, setOpen] = useState(() => containsPath(item, pathname));
+
+  useEffect(() => {
+    if (containsPath(item, pathname)) setOpen(true);
+  }, [item, pathname]);
+
+  if (!hasSubmenu && item.link) {
+    return (
+      <NavLink
+        className={({ isActive }) => `sidebar-link${isActive ? ' is-active' : ''}`}
+        to={item.link}
+        onClick={onNavigate}
+      >
+        <span>{item.title}</span>
+      </NavLink>
+    );
+  }
 
   return (
-    <>
-      <div
-        onClick={() => hasSubmenu && setOpen(!open)}
-        style={{
-          cursor: hasSubmenu ? "pointer" : "default",
-          padding: "10px 10px",
-          paddingLeft: 2 + depth * 2,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-start",
-          userSelect: "none",
-          color: "#f0f0f0",
-          fontSize: '12px',
-          fontWeight: "500",
-          borderRadius: "6px",
-          backgroundColor: open ? "#39424e" : "transparent",
-          transition: "background-color 0.3s",
-          marginTop: depth === 0 ? 8 : 4,
-        }}
+    <div className={`sidebar-group${depth ? ' is-nested' : ''}`}>
+      <button
+        className={`sidebar-link sidebar-group-toggle${open ? ' is-open' : ''}`}
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((isOpen) => !isOpen)}
       >
-        {depth === 0 && <span style={{ marginLeft: 5 }}>{item.icon}</span>}
-        <span style={{ marginLeft: 3 }}>{item.title}</span>
-        
-        {item.link && (
-          <Link to={item.link} style={{ textDecoration: 'none', color: 'inherit', marginLeft: 'auto' }}>
-            ➔
-          </Link>
-        )}
-      </div>
-      {hasSubmenu && open && (
-        <div style={{ paddingLeft: 5 }}>
-          {item.submenu.map((subitem, idx) => (
-            <MenuItem key={idx} item={subitem} depth={depth + 1} />
+        <span>{item.title}</span>
+        <FiChevronDown aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="sidebar-submenu">
+          {item.submenu.map((subitem) => (
+            <MenuItem
+              key={subitem.link || subitem.title}
+              item={subitem}
+              depth={depth + 1}
+              pathname={pathname}
+              onNavigate={onNavigate}
+            />
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 };
 
-const App = () => {
-  
+const AppLayout = () => {
+  const location = useLocation();
   const [selectedMenu, setSelectedMenu] = useState('contabilidad');
-  const mainButtons = [
-    { key: 'dashboard', label: 'Dashboard', icon: '🏠' },
-    { key: 'Transacciones', label: 'Transacciones', icon: '🔄' },
-    { key: 'Inventarios', label: 'Inventarios', icon: '📦' },
-    { key: 'contabilidad', label: 'Contabilidad', icon: '📊' },
-    { key: 'bancos', label: 'Bancos', icon: '🏦' },
-    { key: 'Tributacion', label: 'Tributacion', icon: '🧾' },
-  ];
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const mainButtons = Object.keys(menuData).map((key) => ({
+    key,
+    label: moduleLabels[key] || key,
+    Icon: moduleIcons[key] || FiFileText,
+  }));
+  const activeModule = location.pathname === '/'
+    ? 'dashboard'
+    : Object.keys(menuData).find((key) =>
+      menuData[key].some((item) => containsPath(item, location.pathname))
+    );
+  useEffect(() => {
+    if (activeModule) setSelectedMenu(activeModule);
+    setSidebarOpen(false);
+  }, [activeModule, location.pathname]);
+
+  const closeSidebar = () => setSidebarOpen(false);
 
   return (
-    <Router>
-      
-      <div className="app">
-        <aside style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: 140,
-          backgroundColor: '#092a8b',
-          padding: "20px",
-          boxShadow: "4px 0 8px rgba(0,0,0,0.1)",
-          height: '100vh',
-          overflowY: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-        }}>
-          <h2 style={{ margin: 0, marginBottom: 20, fontWeight: "700", fontSize: 20, color: "#4fc3f7", textAlign: "center" }}>
-            Sistema SIGE
-          </h2>
-           {/* Mostrar menú principal si selectedMenu es null */}
-          {selectedMenu === null && (
-             <nav style={{ marginBottom: 20 }}>
-             {mainButtons.map(({ key, label, icon }) => {
-               const isSelected = selectedMenu === key;
-               return (
-                 <div
-                   key={key}
-                   onClick={() => setSelectedMenu(key)}
-                   style={{
-                     cursor: 'pointer',
-                     padding: '10px 15px',
-                     marginBottom: 8,
-                     borderRadius: 6,
-                     backgroundColor: isSelected ? '#4fc3f7' : 'transparent',
-                     color: isSelected ? '#092a8b' : '#fff',
-                     fontWeight: '700',
-                     userSelect: 'none',
-                     transition: 'background-color 0.3s, color 0.3s',
-                     textAlign: 'center',
-                     boxShadow: isSelected ? '0 0 8px #4fc3f7' : 'none',
-                     display: 'flex',
-                     alignItems: 'center',
-                     justifyContent: 'center',
-                     gap: 8,
-                   }}
-                 >
-                   <span>{icon}</span>
-                   <span>{label}</span>
-                 </div>
-               );
-             })}
-           </nav>
-          )}
-          {/* Mostrar submenu si selectedMenu tiene valor */}
-          {selectedMenu !== null && (
-            <>
-              <div
-                onClick={() => setSelectedMenu(null)}
-                style={{
-                  cursor: 'pointer',
-                  padding: '10px 15px',
-                  marginBottom: 12,
-                  borderRadius: 6,
-                  backgroundColor: '#4fc3f7',
-                  color: '#092a8b',
-                  fontWeight: '700',
-                  userSelect: 'none',
-                  textAlign: 'center',
-                  boxShadow: '0 0 8px #4fc3f7',
+    <div className={`application-shell${sidebarOpen ? ' sidebar-open' : ''}${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
+      <aside className="app-sidebar">
+        <div className="sidebar-brand-row">
+          <Link className="sidebar-brand" to="/dashboard" aria-label="SIGE, ir al inicio">
+            <img src={logo} alt="SIGE Sistema Integrado de Gestión" />
+          </Link>
+          {sidebarCollapsed && <span className="sidebar-mark" aria-hidden="true">S</span>}
+          <button
+            className="sidebar-close-button"
+            type="button"
+            aria-label="Cerrar menú"
+            onClick={closeSidebar}
+          >
+            <FiX aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="sidebar-caption">MÓDULOS</div>
+        <nav className="module-list" aria-label="Módulos principales">
+          {mainButtons.map((button) => (
+            <section className="module-section" key={button.key}>
+              <button
+                className={`module-button${selectedMenu === button.key ? ' is-selected' : ''}`}
+                type="button"
+                title={button.label}
+                onClick={() => {
+                  setSelectedMenu(button.key);
+                  setSidebarCollapsed(false);
                 }}
-                >
-                ← Volver
-              </div>
-              <nav style={{ flex: 1 }}>
-                {menuData[selectedMenu]?.map((item, idx) => (
-                  <MenuItem key={idx} item={item} />
-                ))}
-              </nav>
-            </>
-          )}
-        </aside>
-          
-        <main className="main-content">
+                aria-current={activeModule === button.key ? 'page' : undefined}
+                aria-expanded={selectedMenu === button.key}
+              >
+                {React.createElement(button.Icon, { 'aria-hidden': 'true' })}
+                <span>{button.label}</span>
+              </button>
+              {selectedMenu === button.key && (
+                <div className="page-list" aria-label={`Pantallas de ${button.label}`}>
+                  {menuData[button.key]?.map((item) => (
+                    <MenuItem
+                      key={item.link || item.title}
+                      item={item}
+                      pathname={location.pathname}
+                      onNavigate={closeSidebar}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          ))}
+        </nav>
+      </aside>
+
+      <button
+        className="sidebar-backdrop"
+        type="button"
+        aria-label="Cerrar panel lateral"
+        onClick={closeSidebar}
+      />
+
+      <div className="application-workspace">
+        <header className="app-topbar">
+          <button
+            className="desktop-menu-toggle"
+            type="button"
+            aria-label={sidebarCollapsed ? 'Expandir menú' : 'Contraer menú'}
+            onClick={() => setSidebarCollapsed((isCollapsed) => !isCollapsed)}
+          >
+            <FiMenu aria-hidden="true" />
+          </button>
+          <button
+            className="mobile-menu-toggle"
+            type="button"
+            aria-label={sidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
+            onClick={() => setSidebarOpen((isOpen) => !isOpen)}
+          >
+            {sidebarOpen ? <FiX /> : <FiMenu />}
+          </button>
+          <div className="topbar-spacer" />
+          <div className="user-badge">
+            <span className="user-avatar"><FiUser aria-hidden="true" /></span>
+            <span>Usuario</span>
+          </div>
+        </header>
+
+        <main className="application-main">
 
         <Routes>
+            <Route path="/" element={<Dashboard />} />
             <Route path="/dashboard" element={<Dashboard />} />
 
             <Route path="/Asientosdiario" element={<AsientosDiario />} />
@@ -523,16 +598,38 @@ const App = () => {
             <Route path="/Documentos" element={<Documentos />} />
             <Route path="/Departamentos" element={<Departamento />} />
             <Route path="/FormasPago" element={<FormasPago />} />
+            <Route path="/Tiposretencion" element={<Tiposretencion />} />
             <Route path="/MovimientosCta/:cuenta_id" element={<MovimientosCta />} />
 
             <Route path="/FacturaVenta" element={<FacturaVenta />} />
             <Route path="/AddFactura" element={<AddFactura />} />
+            <Route path="/productos" element={<Productos />} />
+            <Route path="/compras" element={<FacturaCompraList />} />
+            <Route path="/compras/nuevo" element={<FacturaCompraForm />} />
+            <Route path="/compras/importar-sri" element={<ImportarComprasSRI />} />
+            <Route path="/compras/:id/editar" element={<FacturaCompraForm editing />} />
+            <Route path="/DashboardCompras" element={<DashboardCompras />} />
+            <Route path="/Proveedores" element={<ProveedorList />} />
+            <Route path="/Proveedores/nuevo" element={<ProveedorForm />} />
+            <Route path="/Proveedores/:codigo/editar" element={<ProveedorForm editing />} />
+            <Route path="/Proveedores/:codigo/movimientos" element={<ProveedorMovimientos />} />
+            <Route path="/RetencionesCompras" element={<TaxReportPage mode="retentions" />} />
+            <Route path="/DashboardTributacion" element={<TaxReportPage mode="dashboard" />} />
+            <Route path="/formulario104" element={<Formulario104 />} />
+            <Route path="/formulario103" element={<Formulario103 />} />
+            <Route path="/ats" element={<Ats />} />
           </Routes>
         </main>
         <Footer />
       </div>
-    </Router>
+    </div>
   );
 };
+
+const App = () => (
+  <Router>
+    <AppLayout />
+  </Router>
+);
 
 export default App;

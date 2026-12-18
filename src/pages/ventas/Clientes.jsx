@@ -24,7 +24,7 @@ const Clientes = () => {
   const [fechadesde, setFechadesde] = useState(''); // Asegúrate de definir esta variable si la necesitas
 
   useEffect(() => {
-    axiosInstance.get('/sige/cliente_list/')
+    axiosInstance.get('/ventas/cliente_list/')
       .then((response) => {
         setData(response.data);
       })
@@ -222,9 +222,9 @@ const Clientes = () => {
                       <td>{ctas.nombre}</td>
                       
                       <td >
-                      <div class="button-container">
+                      <div className="button-container">
                        <Link to={`/EditarCta/${ctas.codigo}/${opcionE}`} >
-                          <button class="action-button edit" >
+                          <button className="action-button edit" >
                               <FaEdit  />
                               
                           </button>
@@ -232,13 +232,13 @@ const Clientes = () => {
 
                       
                       <Link to={`/copiarCta/${ctas.codigo}/${opcionC}`} >
-                      <button class="action-button copiar">
+                      <button className="action-button copiar">
                         <FaRegCopy  />
                         
                        </button></Link>
                       
                       <Link to={`/graficarCta/${ctas.codigo}`} >
-                      <button class="action-button view">
+                      <button className="action-button view">
                         <BsFileEarmarkBarGraph  />
                        
                        </button></Link>
@@ -254,9 +254,9 @@ const Clientes = () => {
           </table>
         </div>
         <div style={{ width: '90%', display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>
-          <button onClick={handlePrevious} disabled={currentPage === 1} class="action-button button_opcion">Anterior</button>
+          <button onClick={handlePrevious} disabled={currentPage === 1} className="action-button button_opcion">Anterior</button>
           <span style={{ color: 'black' }}> Página {currentPage} de {totalPages} </span>
-          <button onClick={handleNext} disabled={currentPage === totalPages} class="action-button button_opcion">Siguiente</button>
+          <button onClick={handleNext} disabled={currentPage === totalPages} className="action-button button_opcion">Siguiente</button>
         </div>     
       </div>   
     </div>

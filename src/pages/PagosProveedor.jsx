@@ -19,7 +19,8 @@ const Pagosproveedor = () => {
   const [fechadesde, setFechadesde] = useState('');
   const [fechahasta, setFechahasta] = useState('');
 
-  const [documento, setDocumento] = useState([]);
+  const [proveedores, setProveedores] = useState([]);
+  const [proveedorSeleccionado, setProveedorSeleccionado] = useState('');
   useEffect(() => {
     axiosInstance.get('/contabilidad/documentos_cancelados_list/')
       .then((response) => {
@@ -31,9 +32,30 @@ const Pagosproveedor = () => {
       });
   }, []);
 
-  const filtereddocumentos = data.filter(documentos =>
-    documentos.documento.toLowerCase().includes(searchCon.toLowerCase())
-  );
+  useEffect(() => {
+    axiosInstance.get('/compras/Proveedor_list/')
+      .then((response) => {
+        setProveedores(response.data);
+      })
+      .catch((error) => {
+        setError('No se pudieron cargar los proveedores.');
+        console.error('Error al cargar proveedores:', error);
+      });
+  }, []);
+
+  const getBeneficiaryName = (entry) =>
+    entry.nombre_beneficiario ||
+    proveedores.find((proveedor) => String(proveedor.codigo) === String(entry.beneficiario))?.nombre ||
+    entry.beneficiario ||
+    '';
+
+  const filtereddocumentos = data.filter((entry) => {
+    const searchText = `${entry.documento ?? ''} ${getBeneficiaryName(entry)}`.toLowerCase();
+    const matchesSearch = searchText.includes(searchCon.toLowerCase());
+    const matchesProvider = !proveedorSeleccionado ||
+      String(entry.beneficiario) === proveedorSeleccionado;
+    return matchesSearch && matchesProvider;
+  });
 
   const totalPages = Math.ceil(filtereddocumentos.length / itemsPerPage);
   
@@ -58,26 +80,27 @@ const Pagosproveedor = () => {
 
   return (
     <div className="app">
-      <Header2 opcionesmenu={opcionesmenu} />
+      <Header2 opcionesmenu={opcionesmenu} titulo="Pagos a proveedores" />
       
       {error && <div className="error">{error}</div>}
       
       <div className='container'>
       <div className='consultar' >
 
-       <p className="titulo">Pagos</p> 
        <div className="search-filtro" >
        
-        <label>Documento:</label>
+        <label>Proveedor:</label>
         <select
-         value={documento}
-         onChange={(e) => setDocumento(e.target.value)}
-         required
+         value={proveedorSeleccionado}
+         onChange={(e) => {
+           setProveedorSeleccionado(e.target.value);
+           setCurrentPage(1);
+         }}
         >
-        <option value="">Seleccione Documento</option>
-        {documento.map((ins) => (
-          <option key={ins.id} value={JSON.stringify({ id: ins.codigo, nombre: ins.nombre })}>
-            {ins.nombre}
+        <option value="">Todos los proveedores</option>
+        {proveedores.map((proveedor) => (
+          <option key={proveedor.codigo} value={proveedor.codigo}>
+            {proveedor.nombre}
           </option>
         ))}
           
@@ -136,7 +159,7 @@ const Pagosproveedor = () => {
               </thead>
               <tbody>
                 <tr>
-                  <td colSpan="2">{documento.fecha_emision} - {documento.documento} - {documento.numero} {documento.beneficiario}</td>
+                  <td colSpan="2">{documento.fecha_emision} - {documento.documento} - {documento.numero} {getBeneficiaryName(documento)}</td>
                   
                  
                 </tr>

@@ -43,7 +43,7 @@ const AsientosDiario = () => {
     // Obtener la lista de inspectores desde la API
     const fetchDocumentos = async () => {
       try {
-        const response = await axiosInstance.get('/configuraciones/documento_list/');
+        const response = await axiosInstance.get('/contabilidad/asientos_diario_list/');
         setDocumentos(response.data);
 
       } catch (error) {
@@ -56,7 +56,7 @@ const AsientosDiario = () => {
 
 
   useEffect(() => {
-    axiosInstance.get('/contabilidad/asiento_ctas/')
+    axiosInstance.get('/contabilidad/asientos_diario_list/')
       .then((response) => {
         let filteredData = response.data;
   
@@ -328,9 +328,9 @@ const titulo = 'Listado de documentos contables' ;
             
         </div> 
         <div style={{ width: '90%', display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>
-          <button onClick={handlePrevious} disabled={currentPage === 1} class="action-button button_opcion">Anterior</button>
+          <button onClick={handlePrevious} disabled={currentPage === 1} className="action-button button_opcion">Anterior</button>
           <span style={{ color: 'black' }}> Página {currentPage} de {totalPages} </span>
-          <button onClick={handleNext} disabled={currentPage === totalPages} class="action-button button_opcion">Siguiente</button>
+          <button onClick={handleNext} disabled={currentPage === totalPages} className="action-button button_opcion">Siguiente</button>
         </div>    
       </div>   
     </div>  

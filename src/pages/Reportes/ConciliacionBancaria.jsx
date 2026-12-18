@@ -23,7 +23,10 @@ const ConciliacionBancaria = () => {
   const [fechadesde, setFechadesde] = useState('');
   const [fechahasta, setFechahasta] = useState('');
   const [cuenta, setCuenta] = useState('');
-  
+  const [searchCon, setSearchCon] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
   const [cuentasList, setCuentasList] = useState([]); // To hold the list of accounts
 
   useEffect(() => {
@@ -39,6 +42,7 @@ const ConciliacionBancaria = () => {
     axiosInstance.get('/contabilidad/asientos_detalle_list/')
       .then((response) => {
         setData(response.data);
+        setCurrentPage(1);
       })
       .catch((error) => {
         setError('Error fetching data');
@@ -50,7 +54,7 @@ const ConciliacionBancaria = () => {
     e.preventDefault();
     setsolicitarReporte(true);
     try {
-        const response = await axiosInstance.get('/contabilidad/Bancos_moviemientos_list/',  {
+        const response = await axiosInstance.get('/contabilidad/bancos_moviemientos_list/',  {
             params: {
                 fecha_inicio: fechadesde,
                 fecha_fin: fechahasta,
@@ -59,6 +63,7 @@ const ConciliacionBancaria = () => {
 
         
         setData(response.data);
+        setCurrentPage(1);
 
 
         
@@ -79,13 +84,26 @@ const getColumnIndex = (cuenta) => {
     return null; // Si no coincide con ninguna longitud
   };
 
+  const normalizedSearch = searchCon.trim().toLowerCase();
+  const filteredData = data.filter((item) =>
+    item.saldo_final !== 0 &&
+    [item.cuenta, item.nombre].some((value) =>
+      String(value ?? '').toLowerCase().includes(normalizedSearch)
+    )
+  );
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+  const currentItems = filteredData.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   const opcionesmenu = [
     { id: 1, path: '/pdf', name: 'pdf', icono: '' },
   ];
 
   return (
     <div className="app">
-      <Header2 opcionesmenu={opcionesmenu} />
+      <Header2 opcionesmenu={opcionesmenu} titulo="Conciliación bancaria" />
       
       {error && <div className="error">{error}</div>}
       
@@ -97,23 +115,36 @@ const getColumnIndex = (cuenta) => {
             
             <label htmlFor="fechadesde">Fecha desde</label>
             <input
+              id="fechadesde"
               type="date"
               value={fechadesde}
               onChange={(e) => setFechadesde(e.target.value)}
             />
             <label htmlFor="fechahasta">Fecha hasta</label>
             <input
+              id="fechahasta"
               type="date"
               value={fechahasta}
               onChange={(e) => setFechahasta(e.target.value)}
             />
+            <label htmlFor="conciliacion-search"><FaSearch /> Buscar</label>
+            <input
+              id="conciliacion-search"
+              type="search"
+              placeholder="Buscar por cuenta o nombre..."
+              value={searchCon}
+              onChange={(e) => {
+                setSearchCon(e.target.value);
+                setCurrentPage(1);
+              }}
+            />
           </div>
           <div >
-          <button  onClick={consultarReporte}  class="action-button button_opcion"  >CONSULTAR</button>
+          <button  onClick={consultarReporte}  className="action-button button_opcion"  >CONSULTAR</button>
           </div>
           <div>
           {error && <p>{error}</p>}
-            {data.length > 0 ? (
+            {currentItems.length > 0 ? (
                 <table className="my-table">
                     <thead>
                         <tr>
@@ -124,8 +155,7 @@ const getColumnIndex = (cuenta) => {
                         </tr>
                     </thead>
                     <tbody>
-                    {data.filter(ctas => ctas.saldo_final !== 0)
-                    .map((ctas, index) => {
+                    {currentItems.map((ctas, index) => {
                       const columnIndex = getColumnIndex(ctas.cuenta);
                       let rowClass;
                       switch (columnIndex) {
@@ -176,10 +206,25 @@ const getColumnIndex = (cuenta) => {
                     </tbody>
                 </table>
             ) : (
-                <p>No hay datos disponibles.</p>
+                <p>{normalizedSearch ? 'No se encontraron resultados.' : 'No hay datos disponibles.'}</p>
             )}
           </div>
           
+        </div>
+        <div className="list-pagination">
+          <button
+            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            disabled={currentPage <= 1}
+          >
+            Anterior
+          </button>
+          <span>Página {totalPages ? currentPage : 0} de {totalPages}</span>
+          <button
+            onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+            disabled={!totalPages || currentPage >= totalPages}
+          >
+            Siguiente
+          </button>
         </div>
       </div>   
     </div>  

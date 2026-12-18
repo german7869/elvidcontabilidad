@@ -19,7 +19,7 @@ const PlanCtasSaldos = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(null);
   const [expandedRows, setExpandedRows] = useState({});
-  const [fechadesde, setFechadesde] = useState(''); // Asegúrate de definir esta variable si la necesitas
+  const fechadesde = '';
 
   useEffect(() => {
     axiosInstance.get('/contabilidad/saldos_contable_list/')
@@ -200,8 +200,8 @@ const PlanCtasSaldos = () => {
       
         {error && <div className="error">{error}</div>}
  
-        <div className="consultar-content"> {/* Cambiado a className */}
-         <div style={{ width: '50%', display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>
+        <div className="consultar-content plan-accounts-list plan-accounts-balances">
+         <div className="plan-accounts-search">
           <label><FaSearch /> Buscar </label> 
           <input
             className="search-input"
@@ -211,37 +211,39 @@ const PlanCtasSaldos = () => {
             onChange={(e) => setSearchCon(e.target.value)}
           /> 
           </div>
-          <table className="plan-tablesa">
-            <thead>
-              <tr>
-                <th>+</th>
-                <th>Codigo</th>
-                <th>Nombre</th>
-                <th>Saldo</th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentItems.map((ctas, index) => { // Corregido
-                const tiporow = index % 2 === 0 ? 'row1' : 'row2';
-                return (
-                  <React.Fragment key={ctas.cuenta}>
-                    <tr onClick={() => toggleRow(ctas.cuenta)} style={{ cursor: 'pointer' }} className={tiporow}>
-                      <td>{expandedRows[ctas.cuenta] ? '-' : '+'}</td>
-                      <td>{ctas.cuenta}</td>
-                      <td>{ctas.nombre}</td>
-                      <td>{ctas.saldo_final}</td>
-                    </tr>
-                    {expandedRows[ctas.cuenta] && renderSubAccounts(ctas.cuenta)}
-                  </React.Fragment>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="table-responsive">
+            <table className="plan-tablesa">
+              <thead>
+                <tr>
+                  <th>+</th>
+                  <th>Codigo</th>
+                  <th>Nombre</th>
+                  <th>Saldo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentItems.map((ctas, index) => {
+                  const tiporow = index % 2 === 0 ? 'row1' : 'row2';
+                  return (
+                    <React.Fragment key={ctas.cuenta}>
+                      <tr onClick={() => toggleRow(ctas.cuenta)} style={{ cursor: 'pointer' }} className={tiporow}>
+                        <td>{expandedRows[ctas.cuenta] ? '-' : '+'}</td>
+                        <td>{ctas.cuenta}</td>
+                        <td>{ctas.nombre}</td>
+                        <td>{ctas.saldo_final}</td>
+                      </tr>
+                      {expandedRows[ctas.cuenta] && renderSubAccounts(ctas.cuenta)}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-        <div style={{ width: '90%', display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>
-          <button onClick={handlePrevious} disabled={currentPage === 1}  class="action-button button_opcion">Anterior</button>
-          <span style={{ color: 'black' }}> Página {currentPage} de {totalPages} </span>
-          <button onClick={handleNext} disabled={currentPage === totalPages} class="action-button button_opcion">Siguiente</button>
+        <div className="plan-accounts-pagination">
+          <button onClick={handlePrevious} disabled={currentPage === 1}  className="action-button button_opcion">Anterior</button>
+          <span> Página {currentPage} de {totalPages} </span>
+          <button onClick={handleNext} disabled={currentPage === totalPages} className="action-button button_opcion">Siguiente</button>
         </div>     
       </div>   
     </div>

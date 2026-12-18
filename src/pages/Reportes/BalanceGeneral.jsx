@@ -241,7 +241,7 @@ const titulo = 'Balacnce General' ;
             />
           </div>
           <div >
-          <button  onClick={consultarReporte}  class="action-button button_opcion"  >CONSULTAR</button>
+          <button  onClick={consultarReporte}  className="action-button button_opcion"  >CONSULTAR</button>
           </div>
           
           {solicitarReporte  ? (

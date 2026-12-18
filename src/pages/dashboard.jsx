@@ -75,6 +75,10 @@ const Dashboard = () => {
 
     return (
         <div className="dashboard-container">
+            <div className="dashboard-heading">
+                <span>Inicio</span>
+                <h1>Panel principal</h1>
+            </div>
            
             <div className="contenido-cards">
             

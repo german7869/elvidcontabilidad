@@ -21,6 +21,9 @@ import { useNavigate } from 'react-router-dom';
 
 import { Navigate } from 'react-router-dom';
 
+const productCode = (product) => product.codigo ?? product.i301_codigo ?? product.id ?? '';
+const productName = (product) => product.nombre ?? product.Nombre ?? product.i301_nombre ?? '';
+const productPrice = (product) => product.pre_lista ?? product.Precio ?? product.i301_pre_lista ?? '';
 
 const FacturaForm = () => {
   const {documento_id} = useParams(); // Obtiene el parámetro de la URL
@@ -96,7 +99,7 @@ useEffect(() => {
   const clienteslist = async () => {
     setLoading(true);
     try {
-      const response = await axiosInstance.get('/sige/cliente_list/');
+      const response = await axiosInstance.get('/ventas/cliente_list/');
       setClientes(response.data);
       console.log('Respuesta del servidor:', response.data);
     } catch (error) {
@@ -114,8 +117,12 @@ useEffect(() => {
   const productolist = async () => {
     setLoading(true);
     try {
-      const response = await axiosInstance.get('/sige/productos_list/');
-      setProductos(response.data);
+      const response = await axiosInstance.get('/productos/Producto_list/');
+      const productRows = Array.isArray(response.data) ? response.data : response.data?.results;
+      if (!Array.isArray(productRows)) {
+        throw new Error('El API de productos no devolvió una lista.');
+      }
+      setProductos(productRows);
     } catch (error) {
       console.error('Error al obtener productos:', error);
       Alert.alert('Error', 'No se pudieron cargar los productos. Intente nuevamente.');
@@ -163,7 +170,7 @@ const handleInputChange = (index, field, value) => {
     newRows[index].searchTerm = value; // Actualiza searchTerm para esta fila
     // Filtra productos para esta fila
     newRows[index].filteredProducts = productos.filter(item =>
-      item.i301_nombre.toLowerCase().includes(value.toLowerCase())
+      String(productName(item)).toLowerCase().includes(value.toLowerCase())
     );
   
   
@@ -539,7 +546,7 @@ const handleSubmit = async (e) => {
     const selectedDocumento = JSON.parse(vent.target.value); // Obtener el documento seleccionado
     setSelectedDocumento(selectedDocumento);
     try {
-      const response = await axiosInstance.post('/sige/nrofactura/"', {
+      const response = await axiosInstance.post('/ventas/nrofactura/', {
         documento: selectedDocumento.id, // Usar el documento seleccionado
       });
       setNumero(response.data.siguiente_numero);
@@ -608,8 +615,8 @@ const handleSubmit = async (e) => {
     setIsClientModalOpen(false); // Close modal
   };
   const handleProductoSelectM = (product) => {
-    setProductoSeleccionado(product.i301_codigo); 
-    setProductonombre(product.i301_nombre); 
+    setProductoSeleccionado(productCode(product));
+    setProductonombre(productName(product));
     setSearchTerm(''); // Clear search term
     setFilteredproductos([]); // Clear filtered list
     setIsProductoModalOpen(false); // Close modal
@@ -843,11 +850,11 @@ const handleSubmit = async (e) => {
                     <div className="product-list">
                       {row.filteredProducts.map((item) => (
                      <div
-                        key={item.i301_codigo}
+                        key={productCode(item)}
                         onClick={() => {
                         const newRows = [...rows];
-                        newRows[index].producto = item.i301_nombre; // Asigna el nombre del producto
-                        newRows[index].precio = item.i301_pre_lista; // Asigna el precio del producto
+                        newRows[index].producto = productName(item); // Asigna el nombre del producto
+                        newRows[index].precio = productPrice(item); // Asigna el precio del producto
                         newRows[index].cantidad = 1; // Asigna el precio del producto
                         newRows[index].searchTerm = ''; // Limpiar el término de búsqueda para esta fila
                         newRows[index].filteredProducts = []; // Limpiar productos filtrados para esta fila
@@ -856,7 +863,7 @@ const handleSubmit = async (e) => {
                       }}
                       className="product-item"
                     >
-                     {item.id} {item.i301_nombre}
+                     {productCode(item)} {productName(item)}
                      </div>
                    ))}
                     </div>

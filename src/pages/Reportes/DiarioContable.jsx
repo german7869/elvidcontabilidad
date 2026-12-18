@@ -42,7 +42,7 @@ const DiarioContable = () => {
     e.preventDefault();
     setsolicitarReporte(true);
     try {
-        const response = await axiosInstance.get('/contabilidad/asiento_ctas/');
+        const response = await axiosInstance.get('/contabilidad/asientos_detalle_list/');
         
         const datosFiltrados = response.data.filter(item => 
           item.cabecera.some(cab => cab.documento === documento)
@@ -212,19 +212,21 @@ const generateExcel = () => {
             
             <label htmlFor="fechadesde">Fecha desde</label>
             <input
+              id="fechadesde"
               type="date"
               value={fechadesde}
               onChange={(e) => setFechadesde(e.target.value)}
             />
             <label htmlFor="fechahasta">Fecha hasta</label>
             <input
+              id="fechahasta"
               type="date"
               value={fechahasta}
               onChange={(e) => setFechahasta(e.target.value)}
             />
           </div>
           <div style={{ overflowY: 'auto', maxHeight: '60vh' }}>
-          <button  onClick={consultarReporte}  class="action-button button_opcion"  >CONSULTAR</button>
+          <button onClick={consultarReporte} className="action-button button_opcion">CONSULTAR</button>
           </div>
           <div>
           {error && <p>{error}</p>}

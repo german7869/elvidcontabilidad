@@ -302,7 +302,7 @@ html, body {
     margin-right: 8px;
   }
   
-  * Contenedores para alinear etiquetas e inputs en fila */
+  /* Contenedores para alinear etiquetas e inputs en fila */
 .row {
   display: flex;
   align-items: center;

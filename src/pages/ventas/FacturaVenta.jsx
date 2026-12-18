@@ -21,7 +21,7 @@ const FacturaVenta = () => {
   const [opcionC, setOpcionC] = useState('copiar');
   
   useEffect(() => {
-    axiosInstance.get('/sige/factura_venta_list/')
+    axiosInstance.get('/ventas/factura_venta_list/')
       .then((response) => {
         setData(response.data);
       })
@@ -232,9 +232,9 @@ doc.setFontSize(12);
                   <td >{documento.i502_val_impuesto_iva}  </td>
                   <td >{documento.i502_total}  </td>
                   <td >{documento.i502_anulado}  </td>
-                  <td > <div class="button-container">
+                  <td > <div className="button-container">
                        <Link to={`/EditarCta/${documento.id}/${opcionE}`} >
-                          <button class="action-button edit" >
+                          <button className="action-button edit" >
                               <FaEdit  />
                                
                           </button>
@@ -242,7 +242,7 @@ doc.setFontSize(12);
 
                       
                       <Link to={`/copiarCta/${documento.id}/${opcionC}`} >
-                      <button class="action-button copiar">
+                      <button className="action-button copiar">
                         <FaRegCopy  />
                         
                        </button></Link>

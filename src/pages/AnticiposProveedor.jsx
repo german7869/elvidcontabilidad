@@ -24,8 +24,8 @@ const AnticipoProveedor = () => {
   const [error, setError] = useState(null);
   const [fechadesde, setFechadesde] = useState('');
   const [fechahasta, setFechahasta] = useState('');
-  const [documento, setDocumento] = useState([]);
-  const [documentos, setDocumentos] = useState([]);
+  const [proveedores, setProveedores] = useState([]);
+  const [proveedorSeleccionado, setProveedorSeleccionado] = useState('');
 
   useEffect(() => {
     const today = new Date();
@@ -34,25 +34,8 @@ const AnticipoProveedor = () => {
     setFechahasta(formattedDate);
   }, []);
 
-  
   useEffect(() => {
-    // Obtener la lista de inspectores desde la API
-    const fetchDocumentos = async () => {
-      try {
-        const response = await axiosInstance.get('/configuraciones/documento_list/');
-        setDocumentos(response.data);
-
-      } catch (error) {
-        console.error('Error al obtener inspectores:', error);
-      }
-    };
-
-    fetchDocumentos();
-  }, []);
-
-
-  useEffect(() => {
-    axiosInstance.get('/contabilidad/asiento_ctas/')
+    axiosInstance.get('/contabilidad/asientos_diario_list/')
       .then((response) => {
         setData(response.data);
       })
@@ -62,9 +45,30 @@ const AnticipoProveedor = () => {
       });
   }, []);
 
-  const filtereddocumentos = data.filter(documentos =>
-    documentos.documento.toLowerCase().includes(searchCon.toLowerCase())
-  );
+  useEffect(() => {
+    axiosInstance.get('/compras/Proveedor_list/')
+      .then((response) => {
+        setProveedores(response.data);
+      })
+      .catch((error) => {
+        setError('No se pudieron cargar los proveedores.');
+        console.error('Error al cargar proveedores:', error);
+      });
+  }, []);
+
+  const getBeneficiaryName = (entry) =>
+    entry.nombre_beneficiario ||
+    proveedores.find((proveedor) => String(proveedor.codigo) === String(entry.beneficiario))?.nombre ||
+    entry.beneficiario ||
+    '';
+
+  const filtereddocumentos = data.filter((entry) => {
+    const searchText = `${entry.documento ?? ''} ${getBeneficiaryName(entry)}`.toLowerCase();
+    const matchesSearch = searchText.includes(searchCon.toLowerCase());
+    const matchesProvider = !proveedorSeleccionado ||
+      String(entry.beneficiario) === proveedorSeleccionado;
+    return matchesSearch && matchesProvider;
+  });
 
   const totalPages = Math.ceil(filtereddocumentos.length / itemsPerPage);
   
@@ -184,27 +188,26 @@ doc.setFontSize(12);
 
   return (
     <div className="app">
-      <Header opcionesmenu={opcionesmenu} customButtons={customButtons} /> 
+      <Header opcionesmenu={opcionesmenu} customButtons={customButtons} titulo="Anticipos a proveedores" />
       
       {error && <div className="error">{error}</div>}
       
       <div className='container'>
-      <div class="consultar-header">
-       Listado de documentos contables
-    </div>
-    <div class="consultar-content">
+    <div className="consultar-content">
        <div className="search-filtro" >
        
-        <label>Documento:</label>
+        <label>Proveedor:</label>
         <select
-         value={documento}
-         onChange={(e) => setDocumento(e.target.value)}
-         required
+         value={proveedorSeleccionado}
+         onChange={(e) => {
+           setProveedorSeleccionado(e.target.value);
+           setCurrentPage(1);
+         }}
         >
-        <option value="">Seleccione Documento</option>
-        {documentos.map((ins) => (
-          <option key={ins.id} value={JSON.stringify({ id: ins.codigo, nombre: ins.nombre })}>
-            {ins.nombre}
+        <option value="">Todos los proveedores</option>
+        {proveedores.map((proveedor) => (
+          <option key={proveedor.codigo} value={proveedor.codigo}>
+            {proveedor.nombre}
           </option>
         ))}
           
@@ -219,7 +222,7 @@ doc.setFontSize(12);
           <input
             type="date"
             value={fechahasta}
-            onChange={(e) => setFechadesde(e.target.value)}
+            onChange={(e) => setFechahasta(e.target.value)}
           />
 
         </div>
@@ -264,7 +267,7 @@ doc.setFontSize(12);
               </thead>
               <tbody>
   <tr className='row2'>
-    <td colSpan="4">{documento.fecha_emision} - {documento.documento} - {documento.numero} {documento.beneficiario}</td>
+    <td colSpan="4">{documento.fecha_emision} - {documento.documento} - {documento.numero} {getBeneficiaryName(documento)}</td>
   </tr>
   {documento.cabecera.map((asiento, index) => {
     // Determine the row class based on the index

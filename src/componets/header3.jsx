@@ -27,12 +27,12 @@ const Header = ({ opcionesmenu, customButtons, titulo }) => {
     return (
         <header>
             <nav className="navbar">
-                <div style={{ width: '100%', display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div className="page-header-title" style={{ width: '100%', display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <img src={image1} alt="Logo" className="logos" />
                     <div className="titulo2">{titulo}</div>
                 </div>
 
-                <div style={{ width: '100%', display: 'flex', flexDirection: 'row', borderTop: '2px solid #092a8b', justifyContent: 'flex-end', alignItems: 'center' }}>
+                <div className="page-header-actions" style={{ width: '100%', display: 'flex', flexDirection: 'row', borderTop: '2px solid #092a8b', justifyContent: 'flex-end', alignItems: 'center' }}>
                   <div className="custom-buttons" style={{ marginTop: '7px' }}> {/* Agregado margen superior */}
                         <ul className="nav-links">
                             {opcionesmenu?.map((opcion) => {

@@ -18,11 +18,10 @@ const PlanCtas = () => {
   const itemsPerPage = 12;
   const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(null);
-  const [opcionE, setOpcionE] = useState('editar');
-  const [opcionC, setOpcionC] = useState('copiar');
+  const opcionE = 'editar';
+  const opcionC = 'copiar';
 
-  const [expandedRows, setExpandedRows] = useState({});
-  const [fechadesde, setFechadesde] = useState(''); // Asegúrate de definir esta variable si la necesitas
+  const fechadesde = '';
 
   useEffect(() => {
     axiosInstance.get('/contabilidad/plan_ctas_list/')
@@ -55,34 +54,6 @@ const PlanCtas = () => {
       setCurrentPage(currentPage - 1);
     }
   };
-
-
-  
-  const renderSubAccounts = (cuenta) => {
-    const level = getLevel(cuenta);
-    const subAccounts = data.filter(item => getLevel(item.cuenta) === level + 1 && item.cuenta.startsWith(cuenta));
-    
-    return (
-      <>
-        {subAccounts.map(sub => (
-          <React.Fragment key={sub.cuenta}>
-            <tr onClick={() => toggleRow(sub.cuenta)} style={{ cursor: 'pointer' }}>
-              <td>{expandedRows[sub.cuenta] ? '-' : '+'}</td>
-              <td>{sub.cuenta}</td>
-              <td>{sub.nombre}</td>
-              <td>{sub.saldo_final}</td>
-            </tr>
-            {expandedRows[sub.cuenta] && renderSubAccounts(sub.cuenta)}
-          </React.Fragment>
-        ))}
-      </>
-    );
-  };
-
-  const toggleRow = (cuenta) => {
-    setExpandedRows(prev => ({ ...prev, [cuenta]: !prev[cuenta] }));
-  };
-
   const generateExcel = () => {
     const worksheet = XLSX.utils.json_to_sheet(currentItems.map(item => ({
       Fecha: item.fecha_emision,
@@ -193,8 +164,8 @@ const PlanCtas = () => {
       
         {error && <div className="error">{error}</div>}
  
-        <div className="consultar-content"> {/* Cambiado a className */}
-         <div style={{ width: '50%', display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>
+        <div className="consultar-content plan-accounts-list">
+         <div className="plan-accounts-search">
           <label><FaSearch /> Buscar </label> 
           <input
             className="search-input"
@@ -204,60 +175,52 @@ const PlanCtas = () => {
             onChange={(e) => setSearchCon(e.target.value)}
           /> 
           </div>
-          <table className="plan-table">
-            <thead>
-              <tr>
-                <th>Codigo</th>
-                <th>Nombre</th>
-                <th >opciones</th>
-                
-              </tr>
-            </thead>
-            <tbody>
-              {currentItems.map((ctas, index) => { // Corregido
-                const tiporow = index % 2 === 0 ? 'row1' : 'row2';
-                return (
-                  <React.Fragment key={ctas.cuenta}>
-                    <tr  className={tiporow}>
-                      <td ><Link to={`/MovimientosCta/${ctas.codigo}`} >{ctas.codigo}</Link></td>
+          <div className="table-responsive">
+            <table className="plan-table">
+              <thead>
+                <tr>
+                  <th>Codigo</th>
+                  <th>Nombre</th>
+                  <th>Opciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {currentItems.map((ctas, index) => {
+                  const tiporow = index % 2 === 0 ? 'row1' : 'row2';
+                  return (
+                    <tr key={ctas.cuenta} className={tiporow}>
+                      <td><Link to={`/MovimientosCta/${ctas.codigo}`}>{ctas.codigo}</Link></td>
                       <td>{ctas.nombre}</td>
-                      
-                      <td >
-                      <div class="button-container">
-                       <Link to={`/EditarCta/${ctas.codigo}/${opcionE}`} >
-                          <button class="action-button edit" >
-                              <FaEdit  />
-                              
-                          </button>
-                      </Link> 
-
-                      
-                      <Link to={`/copiarCta/${ctas.codigo}/${opcionC}`} >
-                      <button class="action-button copiar">
-                        <FaRegCopy  />
-                        
-                       </button></Link>
-                      
-                      <Link to={`/graficarCta/${ctas.codigo}`} >
-                      <button class="action-button view">
-                        <BsFileEarmarkBarGraph  />
-                       
-                       </button></Link>
-                       </div>
+                      <td>
+                        <div className="button-container">
+                          <Link to={`/EditarCta/${ctas.codigo}/${opcionE}`}>
+                            <button className="action-button edit" aria-label={`Editar ${ctas.nombre}`}>
+                              <FaEdit />
+                            </button>
+                          </Link>
+                          <Link to={`/copiarCta/${ctas.codigo}/${opcionC}`}>
+                            <button className="action-button copiar" aria-label={`Copiar ${ctas.nombre}`}>
+                              <FaRegCopy />
+                            </button>
+                          </Link>
+                          <Link to={`/graficarCta/${ctas.codigo}`}>
+                            <button className="action-button view" aria-label={`Ver gráfico de ${ctas.nombre}`}>
+                              <BsFileEarmarkBarGraph />
+                            </button>
+                          </Link>
+                        </div>
                       </td>
-                      
                     </tr>
-                    
-                  </React.Fragment>
-                );
-              })}
-            </tbody>
-          </table>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-        <div style={{ width: '90%', display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' }}>
-          <button onClick={handlePrevious} disabled={currentPage === 1} class="action-button button_opcion">Anterior</button>
-          <span style={{ color: 'black' }}> Página {currentPage} de {totalPages} </span>
-          <button onClick={handleNext} disabled={currentPage === totalPages} class="action-button button_opcion">Siguiente</button>
+        <div className="plan-accounts-pagination">
+          <button onClick={handlePrevious} disabled={currentPage === 1} className="action-button button_opcion">Anterior</button>
+          <span> Página {currentPage} de {totalPages} </span>
+          <button onClick={handleNext} disabled={currentPage === totalPages} className="action-button button_opcion">Siguiente</button>
         </div>     
       </div>   
     </div>

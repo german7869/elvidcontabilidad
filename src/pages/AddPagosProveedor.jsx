@@ -79,7 +79,7 @@ const PagosForm = () => {
     // Obtener la lista de inspectores desde la API
     const fetchDocumentos = async () => {
       try {
-        const response = await axiosInstance.get('/configuraciones/documento_list/');
+        const response = await axiosInstance.get('/contabilidad/asientos_diario_list/');
         setDocumento(response.data);
 
       } catch (error) {
@@ -169,23 +169,15 @@ const PagosForm = () => {
   }, [documento_id]);
   
   const handledproveedorChange = async (vent) => {
-    vent.preventDefault();
     setError('');
     setNumero(null);
   
-    const selectedProveedor = JSON.parse(vent.target.value); // Obtener el documento seleccionado
+    const selectedProveedor = vent.target.value
+      ? JSON.parse(vent.target.value)
+      : null;
     setSelectedProveedor(selectedProveedor);
-  
-    // Agregar una nueva fila a rows con cuenta_id y valorCheque
-    if (selectedProveedor) { // Verificar que valorCheque no esté vacío
-      const newRow = {
-        //mostra factura con saldo
-      };
-  
-      
-    } else {
-      setError('Por favor, ingrese un valor de cheque válido antes de agregar la cuenta.');
-    }
+    setBeneficiario(selectedProveedor ? String(selectedProveedor.id) : '');
+    setnombreBeneficiario(selectedProveedor ? selectedProveedor.nombre : '');
   };
   const handleformapagoChange = (event) => {
     const selectedValue = event.target.value;
@@ -300,7 +292,7 @@ const handlecuentatChange = (index, event) => {
     formData.append('concepto', concepto);
     formData.append('anulado', anulado);
     formData.append('bloqueado', bloqueado);
-    formData.append('nombre_beneficiario', beneficiario);
+    formData.append('nombre_beneficiario', nombrebeneficiario);
     formData.append('beneficiario', beneficiario);
     formData.append('departamento', departamento);
     formData.append('documento', selectedDocumento.id);
@@ -419,7 +411,7 @@ const handlecuentatChange = (index, event) => {
         formData.append('concepto', concepto);
         formData.append('anulado', 'V');
         formData.append('bloqueado', bloqueado);
-        formData.append('nombre_beneficiario', beneficiario);
+        formData.append('nombre_beneficiario', nombrebeneficiario);
         formData.append('beneficiario', beneficiario);
         formData.append('departamento', departamento);
         formData.append('documento', documentoeditado);
@@ -768,8 +760,8 @@ const handlecuentatChange = (index, event) => {
       >
       <option value="">Seleccione Proveedor</option>
       {Proveedor.map((reg) => (
-        <option key={reg.id_proveedor} value={JSON.stringify({ id: reg.id_proveedor, nombre: reg.nombre_proveedor })}>
-          {reg.nombre_proveedor}
+        <option key={reg.codigo} value={JSON.stringify({ id: reg.codigo, nombre: reg.nombre })}>
+          {reg.nombre}
         </option>
       ))}
         
@@ -856,7 +848,7 @@ const handlecuentatChange = (index, event) => {
 
               <div style={{ display: 'flex', justifyContent: 'left', marginTop: '10px' }}>
                 <button
-                class="action-button button_opcion"
+                className="action-button button_opcion"
                   type="button"
                   
                   onClick={addRow}

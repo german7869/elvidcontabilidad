@@ -239,7 +239,7 @@ const getColumnIndex = (cuenta) => {
             />
           </div>
           <div >
-          <button  onClick={consultarReporte}  class="action-button button_opcion"  >CONSULTAR</button>
+          <button  onClick={consultarReporte}  className="action-button button_opcion"  >CONSULTAR</button>
           </div>
           <div style={{ overflowY: 'auto', maxHeight: '60vh' }}>
           {error && <p>{error}</p>}

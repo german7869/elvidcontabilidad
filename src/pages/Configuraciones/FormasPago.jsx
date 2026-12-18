@@ -83,9 +83,9 @@ const FormasPagoList = () => {
                           <td>{item.codigo_sri}</td>
                                 <td>{item.cuenta}</td>
                           <td >
-                          <div class="button-container">
+                          <div className="button-container">
                            <Link to={`/EditarCta/${item.id}/${opcionE}`} >
-                              <button class="action-button edit" >
+                              <button className="action-button edit" >
                                   <FaEdit  />
                                   
                               </button>
@@ -93,7 +93,7 @@ const FormasPagoList = () => {
     
                           
                           <Link to={`/copiarCta/${item.id}/${opcionC}`} >
-                          <button class="action-button copiar">
+                          <button className="action-button copiar">
                             <FaRegCopy  />
                             
                            </button></Link>

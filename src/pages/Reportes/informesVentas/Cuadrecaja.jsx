@@ -75,7 +75,7 @@ const MayorContable = () => {
     e.preventDefault();
     setsolicitarReporte(true);
     try {
-        const response = await axiosInstance.get('/contabilidad/asiento_ctas/');
+        const response = await axiosInstance.get('/contabilidad/asientos_detalle_list/');
         
         const datosFiltrados = response.data.filter(item => 
           item.cabecera.some(cab => cab.cuenta === cuenta)
@@ -292,7 +292,7 @@ const MayorContable = () => {
             />
           </div>
           <div >
-          <button  onClick={consultarReporte}  class="action-button button_opcion"  >CONSULTAR</button>
+          <button  onClick={consultarReporte}  className="action-button button_opcion"  >CONSULTAR</button>
           </div>
           <div style={{ overflowY: 'auto', maxHeight: '60vh' }}>
           {error && <p>{error}</p>}

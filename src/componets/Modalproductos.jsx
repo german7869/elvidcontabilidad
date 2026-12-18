@@ -2,6 +2,9 @@
 import React from 'react';
 import './ModalC.css'; // Add CSS for styling (e.g., overlay, list).
 
+const productCode = (product) => product.codigo ?? product.i301_codigo ?? product.id ?? '';
+const productName = (product) => product.nombre ?? product.Nombre ?? product.i301_nombre ?? '';
+
 const Modal = ({ isOpen, onClose, accounts, onSelect }) => {
   if (!isOpen) return null;
 
@@ -15,9 +18,9 @@ const Modal = ({ isOpen, onClose, accounts, onSelect }) => {
         <div className="modal-body">
           {accounts.length > 0 ? (
             <ul>
-              {accounts.map((account) => (
-                <li key={account.i301_codigo} onClick={() => onSelect(account)}>
-                  {account.i301_codigo} - {account.i301_nombre}
+              {accounts.map((product) => (
+                <li key={productCode(product)} onClick={() => onSelect(product)}>
+                  {productCode(product)} - {productName(product)}
                 </li>
               ))}
             </ul>

@@ -39,7 +39,7 @@ const AnticipoCliente = () => {
     // Obtener la lista de inspectores desde la API
     const fetchDocumentos = async () => {
       try {
-        const response = await axiosInstance.get('/configuraciones/documento_list/');
+        const response = await axiosInstance.get('/contabilidad/asientos_diario_list/');
         setDocumentos(response.data);
 
       } catch (error) {
@@ -52,7 +52,7 @@ const AnticipoCliente = () => {
 
 
   useEffect(() => {
-    axiosInstance.get('/contabilidad/asiento_ctas/')
+    axiosInstance.get('/contabilidad/asientos_diario_list/')
       .then((response) => {
         setData(response.data);
       })
@@ -184,15 +184,12 @@ doc.setFontSize(12);
 
   return (
     <div className="app">
-      <Header opcionesmenu={opcionesmenu} customButtons={customButtons} /> 
+      <Header opcionesmenu={opcionesmenu} customButtons={customButtons} titulo="Anticipos de clientes" />
       
       {error && <div className="error">{error}</div>}
       
       <div className='container'>
-      <div class="consultar-header">
-       Listado de documentos contables
-    </div>
-    <div class="consultar-content">
+    <div className="consultar-content">
        <div className="search-filtro" >
        
         <label>Documento:</label>

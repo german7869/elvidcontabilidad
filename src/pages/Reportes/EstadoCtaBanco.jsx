@@ -42,7 +42,7 @@ const EstadoCtaBanco = () => {
     e.preventDefault();
     setsolicitarReporte(true);
     try {
-        const response = await axiosInstance.get('/contabilidad/bancos_movimientos_list/');
+        const response = await axiosInstance.get('/contabilidad/bancos_moviemientos_list/');
         
         const datosFiltrados = response.data.filter(item => 
           item.cabecera.some(cab => cab.cuenta_banco === cuentabanco)
@@ -225,7 +225,7 @@ const generateExcel = () => {
             />
           </div>
           <div >
-          <button  onClick={consultarReporte}  class="action-button button_opcion"  >CONSULTAR</button>
+          <button  onClick={consultarReporte}  className="action-button button_opcion"  >CONSULTAR</button>
           </div>
           <div style={{ overflowY: 'auto', maxHeight: '60vh' }}>
           {error && <p>{error}</p>}
