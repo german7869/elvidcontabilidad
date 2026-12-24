@@ -1,0 +1,137 @@
+.bank-movements-content {
+  padding: 1.25rem;
+  width: calc(100% - 2rem);
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.bank-movements-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 190px)) minmax(220px, 1fr);
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #dce4ee;
+  border-radius: 10px;
+}
+
+.bank-movements-filters label,
+.bank-movements-search {
+  display: grid;
+  gap: 0.4rem;
+  color: #34445a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.bank-movements-search span {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.bank-movements-filters input {
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.bank-movements-table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #dce4ee;
+  border-radius: 10px;
+}
+
+.bank-movements-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.bank-movements-table th {
+  padding: 0.8rem;
+  background: #2d5c8c;
+  color: #fff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.bank-movements-table td {
+  padding: 0.75rem 0.8rem;
+  border-bottom: 1px solid #e8edf3;
+  color: #263648;
+  white-space: nowrap;
+}
+
+.bank-movements-table tbody tr:nth-child(even) {
+  background: #f7f9fc;
+}
+
+.bank-movements-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bank-movements-empty {
+  padding: 1.5rem;
+  color: #64748b;
+  text-align: center;
+}
+
+.bank-movements-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  color: #475569;
+}
+
+.bank-movements-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bank-movements-pagination button {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #1d4e80;
+  cursor: pointer;
+}
+
+.bank-movements-pagination button:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.bank-movements-back {
+  display: inline-block;
+  margin-top: 0.25rem;
+  color: #1d4e80;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 700px) {
+  .bank-movements-content {
+    padding: 0.75rem;
+    width: auto;
+  }
+
+  .bank-movements-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .bank-movements-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

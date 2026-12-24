@@ -15,6 +15,19 @@ const rowsFromResponse = (data, name) => {
   throw new Error(`El API de ${name} no devolvió una lista.`);
 };
 
+const loadRows = async (path, name) => {
+  try {
+    const response = await axiosInstance.get(path);
+    return { rows: rowsFromResponse(response.data, name), warning: '' };
+  } catch (requestError) {
+    console.error(`Error al cargar ${name} desde ${path}:`, requestError);
+    return {
+      rows: [],
+      warning: `No se pudieron cargar ${name}; se mostrarán valores en cero.`,
+    };
+  }
+};
+
 const amount = (value) => {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -32,22 +45,33 @@ const relationId = (value) => {
 
 const isExcluded = (invoice) => {
   const excluded = (value) => value === true || value === 1 || ['V', '1', 'true'].includes(String(value).toLowerCase());
-  return excluded(invoice.anulado) || excluded(invoice.borrador);
+  const purchaseStatus = String(invoice.estado_compra || '').toLowerCase();
+  return excluded(invoice.anulado) || excluded(invoice.borrador) ||
+    ['borrador', 'borrado', 'anulado'].includes(purchaseStatus);
 };
 
-const paymentsReported = (invoice) => [
+const invoiceTotal = (invoice) => amount(invoice.total_compra ?? invoice.total);
+const invoiceDate = (invoice) => invoice.fecha_compra ?? invoice.fecha_emision ?? '';
+
+const paymentsReported = (invoice) => {
+  const paymentBreakdown = [
   invoice.val_contado,
   invoice.val_anticipo,
   invoice.val_cheque,
   invoice.val_tarjeta_cre,
   invoice.val_tarjeta_deb,
-].reduce((total, value) => total + amount(value), 0);
+  ].reduce((total, value) => total + amount(value), 0);
+  return paymentBreakdown || amount(invoice.pagos_registrados);
+};
 
 const invoiceBalance = (invoice) => {
+  if (invoice.saldo_por_pagar !== undefined && invoice.saldo_por_pagar !== null) {
+    return Math.max(amount(invoice.saldo_por_pagar), 0);
+  }
   const creditBalance = amount(invoice.val_credito);
   return creditBalance > 0
     ? creditBalance
-    : Math.max(amount(invoice.total) - paymentsReported(invoice), 0);
+    : Math.max(invoiceTotal(invoice) - paymentsReported(invoice), 0);
 };
 
 const getEndOfMonth = (month) => {
@@ -68,8 +92,7 @@ const DashboardCompras = () => {
   const [providers, setProviders] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [catalogWarning, setCatalogWarning] = useState('');
+  const [dataWarnings, setDataWarnings] = useState([]);
   const period = /^\d{4}-(0[1-9]|1[0-2])$/.test(month)
     ? month
     : new Date().toISOString().slice(0, 7);
@@ -78,32 +101,23 @@ const DashboardCompras = () => {
     let active = true;
     const loadData = async () => {
       setLoading(true);
-      setError('');
-      setCatalogWarning('');
-      try {
-        const [invoiceResponse, detailResponse, providerResponse] = await Promise.all([
-          axiosInstance.get(API_PATHS.invoices),
-          axiosInstance.get(API_PATHS.details),
-          axiosInstance.get(API_PATHS.providers),
-        ]);
-        if (!active) return;
-        setInvoices(rowsFromResponse(invoiceResponse.data, 'facturas de compra'));
-        setDetails(rowsFromResponse(detailResponse.data, 'detalles de compra'));
-        setProviders(rowsFromResponse(providerResponse.data, 'proveedores'));
-
-        try {
-          const productResponse = await axiosInstance.get(API_PATHS.products);
-          if (active) setProducts(rowsFromResponse(productResponse.data, 'productos'));
-        } catch (catalogError) {
-          console.error('Error al cargar catálogo de productos:', catalogError);
-          if (active) setCatalogWarning('No se pudo cargar el catálogo de productos; se mostrarán sus códigos.');
-        }
-      } catch (requestError) {
-        console.error('Error al cargar dashboard de compras:', requestError);
-        if (active) setError('No se pudieron cargar las facturas, detalles o proveedores del dashboard.');
-      } finally {
-        if (active) setLoading(false);
-      }
+      const [invoiceResult, detailResult, providerResult, productResult] = await Promise.all([
+        loadRows(API_PATHS.invoices, 'facturas de compra'),
+        loadRows(API_PATHS.details, 'detalles de compra'),
+        loadRows(API_PATHS.providers, 'proveedores'),
+        loadRows(API_PATHS.products, 'productos'),
+      ]);
+      if (!active) return;
+      setInvoices(invoiceResult.rows);
+      setDetails(detailResult.rows);
+      setProviders(providerResult.rows);
+      setProducts(productResult.rows);
+      setDataWarnings(
+        [invoiceResult, detailResult, providerResult, productResult]
+          .map((result) => result.warning)
+          .filter(Boolean)
+      );
+      setLoading(false);
     };
     loadData();
     return () => {
@@ -138,19 +152,19 @@ const DashboardCompras = () => {
 
   const metrics = useMemo(() => {
     const monthInvoices = validInvoices.filter(
-      (invoice) => String(invoice.fecha_emision || '').slice(0, 7) === period
+      (invoice) => String(invoiceDate(invoice)).slice(0, 7) === period
     );
     const closingDate = getEndOfMonth(period);
     const invoicesToDate = validInvoices.filter(
-      (invoice) => String(invoice.fecha_emision || '').slice(0, 10) <= closingDate
+      (invoice) => String(invoiceDate(invoice)).slice(0, 10) <= closingDate
     );
 
     const year = period.slice(0, 4);
     const monthTotals = Array.from({ length: 12 }, (_, index) => {
       const monthKey = `${year}-${String(index + 1).padStart(2, '0')}`;
       const total = validInvoices
-        .filter((invoice) => String(invoice.fecha_emision || '').slice(0, 7) === monthKey)
-        .reduce((sum, invoice) => sum + amount(invoice.total), 0);
+        .filter((invoice) => String(invoiceDate(invoice)).slice(0, 7) === monthKey)
+        .reduce((sum, invoice) => sum + invoiceTotal(invoice), 0);
       return {
         key: monthKey,
         label: new Intl.DateTimeFormat('es-EC', { month: 'short', timeZone: 'UTC' })
@@ -177,7 +191,7 @@ const DashboardCompras = () => {
     monthInvoices.forEach((invoice) => {
       const supplier = supplierLabel(invoice);
       const current = supplierPurchases.get(supplier.id) || { ...supplier, total: 0, invoices: 0 };
-      current.total += amount(invoice.total);
+      current.total += invoiceTotal(invoice);
       current.invoices += 1;
       supplierPurchases.set(supplier.id, current);
     });
@@ -187,7 +201,7 @@ const DashboardCompras = () => {
       const supplier = supplierLabel(invoice);
       const current = supplierBalances.get(supplier.id) || { ...supplier, balance: 0, total: 0, paid: 0 };
       current.balance += invoiceBalance(invoice);
-      current.total += amount(invoice.total);
+      current.total += invoiceTotal(invoice);
       current.paid += paymentsReported(invoice);
       supplierBalances.set(supplier.id, current);
     });
@@ -216,10 +230,10 @@ const DashboardCompras = () => {
       productTotals.set(key, current);
     });
 
-    const periodPurchases = monthInvoices.reduce((sum, invoice) => sum + amount(invoice.total), 0);
+    const periodPurchases = monthInvoices.reduce((sum, invoice) => sum + invoiceTotal(invoice), 0);
     const periodBase = monthInvoices.reduce((sum, invoice) => sum + getInvoiceBase(invoice), 0);
     const periodPayments = monthInvoices.reduce((sum, invoice) => sum + paymentsReported(invoice), 0);
-    const allPurchasesToDate = invoicesToDate.reduce((sum, invoice) => sum + amount(invoice.total), 0);
+    const allPurchasesToDate = invoicesToDate.reduce((sum, invoice) => sum + invoiceTotal(invoice), 0);
     const paymentsToDate = invoicesToDate.reduce((sum, invoice) => sum + paymentsReported(invoice), 0);
     const balanceToDate = invoicesToDate.reduce((sum, invoice) => sum + invoiceBalance(invoice), 0);
 
@@ -272,11 +286,15 @@ const DashboardCompras = () => {
             <span className="purchase-dashboard-period">{monthLabel}</span>
           </div>
 
-          {error && <div className="error" role="alert">{error}</div>}
-          {loading && <p>Cargando indicadores de compras...</p>}
-          {!loading && !error && (
-            <>
-              {catalogWarning && <p className="tax-report-note">{catalogWarning}</p>}
+          {loading && <p role="status">Cargando indicadores de compras...</p>}
+          {!loading && dataWarnings.length > 0 && (
+            <div className="tax-report-note" role="status">
+              <p>El dashboard conserva su estructura aunque falten endpoints; los datos no disponibles se muestran en cero.</p>
+              <ul>
+                {dataWarnings.map((warning) => <li key={warning}>{warning}</li>)}
+              </ul>
+            </div>
+          )}
               <div className="tax-summary-cards">
                 <article className="tax-summary-card">
                   <span>Compras totales del mes</span>
@@ -333,7 +351,9 @@ const DashboardCompras = () => {
                             <td>{money(supplier.total)}</td>
                           </tr>
                         ))}
-                        {!metrics.topSuppliers.length && <tr><td colSpan="4">No hay compras en este mes.</td></tr>}
+                        {!metrics.topSuppliers.length && (
+                          <tr><td>Sin registros</td><td>—</td><td>0</td><td>{money(0)}</td></tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -353,7 +373,9 @@ const DashboardCompras = () => {
                             <td>{money(product.total)}</td>
                           </tr>
                         ))}
-                        {!metrics.products.length && <tr><td colSpan="4">No hay detalles de producto para este mes.</td></tr>}
+                        {!metrics.products.length && (
+                          <tr><td>Sin registros</td><td>{formatQuantity(0)}</td><td>0</td><td>{money(0)}</td></tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -377,7 +399,9 @@ const DashboardCompras = () => {
                             <td>{money(supplier.balance)}</td>
                           </tr>
                         ))}
-                        {!metrics.supplierBalances.length && <tr><td colSpan="5">No hay saldos pendientes en el periodo.</td></tr>}
+                        {!metrics.supplierBalances.length && (
+                          <tr><td>Sin registros</td><td>—</td><td>{money(0)}</td><td>{money(0)}</td><td>{money(0)}</td></tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -402,8 +426,6 @@ const DashboardCompras = () => {
                   </p>
                 </section>
               </div>
-            </>
-          )}
         </div>
       </div>
     </div>

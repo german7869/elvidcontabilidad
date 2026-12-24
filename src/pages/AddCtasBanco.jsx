@@ -1,18 +1,21 @@
-// src/InspectionForm.jsx
-import React from 'react';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Header3 from '../componets/Header3';
 import './form.css';
 import { useParams, Navigate } from 'react-router-dom';
 import axiosInstance from '../utils/api';
-import { LuBrainCog } from 'react-icons/lu';
 import Modal from '../componets/Modal';
 
+const relationValue = (value) => {
+  if (value && typeof value === 'object') return value.codigo ?? value.id ?? '';
+  return value ?? '';
+};
+
 const AddcuentaBancoForm = () => {
-  const { ctabanco_id, opcion} = useParams(); // Obtiene el parámetro de la URL
-  const [responseMessage, setResponseMessage] = useState(''); // Estado para el mensaje de respuesta  
+  const { ctabanco_id, opcion} = useParams();
+  const [responseMessage, setResponseMessage] = useState('');
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [codigo, setCodigo] = useState('');
   const [nombre, setNombre] = useState('');
   const [representante, setRepresentante] = useState('');
@@ -28,9 +31,10 @@ const AddcuentaBancoForm = () => {
     const fetchctas = async () => {
       try {
         const response = await axiosInstance.get('/contabilidad/plan_ctas_list/');
-        setCuentasList(response.data); // Store the fetched accounts
-      } catch (error) {
-        console.error('Error al obtener cuentas:', error);
+        setCuentasList(response.data);
+      } catch (requestError) {
+        console.error('Error al obtener cuentas:', requestError);
+        setError('No se pudo cargar el catálogo de cuentas contables.');
       }
     };
 
@@ -41,9 +45,10 @@ const AddcuentaBancoForm = () => {
     const fetchbancos = async () => {
       try {
         const response = await axiosInstance.get('/configuraciones/bancos_list/');
-        setBancosList(response.data); // Store the fetched accounts
-      } catch (error) {
-        console.error('Error al obtener cuentas:', error);
+        setBancosList(response.data);
+      } catch (requestError) {
+        console.error('Error al obtener bancos:', requestError);
+        setError('No se pudo cargar el catálogo de bancos.');
       }
     };
 
@@ -60,13 +65,13 @@ const AddcuentaBancoForm = () => {
     
           setCodigo(response.data.codigo);
           setNombre(response.data.nombre);
-          setTipo(response.data.tipo_cuenta);
+          setTipo(String(relationValue(response.data.tipo_cuenta)));
           setRepresentante(response.data.representante);
-          setBanco(response.data.banco);
-          setCuenta(response.data.cuenta);
+          setBanco(String(relationValue(response.data.banco)));
+          setCuenta(String(relationValue(response.data.cuenta)));
 
-        } catch (error) {
-          console.error('Error al obtener los datos del documento:', error);
+        } catch (requestError) {
+          console.error('Error al cargar la cuenta bancaria:', requestError);
           setError('Error al cargar los datos del documento');
         } finally {
           setLoading(false);
@@ -79,69 +84,59 @@ const AddcuentaBancoForm = () => {
   
   const handleSubmit = async (e) => {
     e.preventDefault();
-   
-    const formData = new FormData();
-    formData.append('codigo', codigo);
-    formData.append('tipo_cuenta', tipo.id);
-    formData.append('representante', representante);
-    formData.append('responsable', 'ADM');
-    formData.append('nombre', nombre);
-    formData.append('banco', banco.id);
-    formData.append('cuenta', cuenta);
-    
+    setError(null);
+    if (saving) return;
+    if (!codigo.trim() || !tipo || !representante.trim() || !nombre.trim() || !banco || !cuenta.trim()) {
+      setError('Completa código, tipo, representante, nombre, banco y cuenta contable.');
+      return;
+    }
 
-    console.log('Sending data to bancos_moviemientos_list:', {
-      codigo: codigo,
-      tipo_cuenta: tipo.id,
-      representante: representante,
-      nombre: nombre,
-      banco: banco.id,
-      cuenta: cuenta
-     });
-    
+    setSaving(true);
+    const payload = {
+      codigo: codigo.trim(),
+      tipo_cuenta: tipo,
+      representante: representante.trim(),
+      responsable: 'ADM',
+      nombre: nombre.trim(),
+      banco,
+      cuenta,
+    };
+
     try {
       if (opcion === 'editar') {
-
-      const response = await axiosInstance.put(`/contabilidad/cuenta_bancaria_list/${ctabanco_id}/`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-    
-      console.log('Respuesta del servidor:', response.data);
-      setResponseMessage('Datos grabados exitosamente: ' + JSON.stringify(response.data));
-    } else if (opcion === 'copiar') {
-      const response = await axiosInstance.post('/contabilidad/cuenta_bancaria_list/', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-    
-      console.log('Respuesta del servidor:', response.data);
-    }  
-    } catch (error) {
-      console.error('Error al grabar los datos:', error);
-      setResponseMessage('Error al grabar los datos: ' + (error.response ? error.response.data : error.message));
+        await axiosInstance.put(`/contabilidad/cuenta_bancaria_list/${encodeURIComponent(ctabanco_id)}/`, payload);
+      } else {
+        await axiosInstance.post('/contabilidad/cuenta_bancaria_list/', payload);
+      }
+      setResponseMessage('Cuenta bancaria guardada correctamente.');
+    } catch (requestError) {
+      console.error('Error al guardar la cuenta bancaria:', requestError);
+      const responseData = requestError.response?.data;
+      setError(responseData
+        ? typeof responseData === 'string' ? responseData : JSON.stringify(responseData)
+        : requestError.message);
+    } finally {
+      setSaving(false);
     }
   };
-  const [tiposCta, setTiposCta] = useState([
-    { id: 1, descripcion: 'Ahorros' },
-    { id: 2, descripcion: 'Cta corriente' },
-    { id: 3, descripcion: 'Poliza' },
-    
-  ]);const handleAccountSelect = (selectedAccount) => {
-    setCuenta(selectedAccount); // Set the selected account
-    setIsModalOpen(false); // Close the modal
+  const tiposCta = [
+    { id: '1', descripcion: 'Ahorros' },
+    { id: '2', descripcion: 'Cta corriente' },
+    { id: '3', descripcion: 'Poliza' },
+  ];
+
+  const handleAccountSelect = (selectedAccount) => {
+    setCuenta(String(selectedAccount));
+    setIsModalOpen(false);
   };
   const openAccountModal = () => {
-    setIsModalOpen(true); // Open the modal
+    setIsModalOpen(true);
   };
 
   const handleChange = (e) => {
     const selectedValue = e.target.value;
     setCuenta(selectedValue);
 
-    // Open modal if the input is empty or if you want to allow selection
     if (selectedValue === '') {
       openAccountModal();
     }
@@ -152,7 +147,7 @@ const AddcuentaBancoForm = () => {
   const customButtons = [
     {
       label: 'Guardar',
-      onClick: handleSubmit, 
+      onClick: handleSubmit,
       icono: 'FaRegSave',
     },
   ];
@@ -167,18 +162,22 @@ const AddcuentaBancoForm = () => {
       <form onSubmit={handleSubmit}>   
       < Header3 opcionesmenu={opcionesmenu} customButtons={customButtons}   titulo={titulo} /> 
         <div className="form-container">
-          <p className="titulo">Agregando Cuenta Bancarias</p>
+          <p className="titulo">{opcion === 'editar' ? 'Editando cuenta bancaria' : 'Agregando cuenta bancaria'}</p>
           <div className="form-group">
             <label htmlFor="Codigo">Codigo de cuenta</label>
             <input
+              id="Codigo"
               type="text"
               value={codigo}
               onChange={(e) => setCodigo(e.target.value)}
+              required
+              disabled={opcion === 'editar'}
             />
           </div>
           <div className="form-group">
             <label htmlFor="nombre">Nombre:</label>
             <input
+              id="nombre"
               type="text"
               placeholder="Nombre(s)"
               value={nombre}
@@ -187,47 +186,40 @@ const AddcuentaBancoForm = () => {
             />
           </div>
           <div  className="form-group" >
-            <label>Tipo de cuenta:</label>
+            <label htmlFor="tipo-cuenta">Tipo de cuenta:</label>
             <select
-            
-              value={JSON.stringify(tipo)}
-              onChange={(e) => {
-                const selectedTipo = JSON.parse(e.target.value);
-                setTipo(selectedTipo);
-              }}
-              
-                required
-              >
+              id="tipo-cuenta"
+              value={tipo}
+              onChange={(e) => setTipo(e.target.value)}
+              required
+            >
               <option value="">Seleccione un tipo de cuenta</option>
               {tiposCta.map((ins) => (
-                <option key={ins.id} value={JSON.stringify({ id: ins.id, nombre: ins.descripcion })}>
-                {ins.descripcion}
-              </option>
-            ))}
-              
-             </select>
+                <option key={ins.id} value={ins.id}>{ins.descripcion}</option>
+              ))}
+            </select>
           </div>
           <div className="form-group">
-            <label htmlFor="Codigo">Representante</label>
+            <label htmlFor="representante">Representante</label>
             <input
+              id="representante"
               type="text"
               value={representante}
               onChange={(e) => setRepresentante(e.target.value)}
+              required
             />
           </div>
           <div className="form-group">
-              <label>Banco:</label>
+              <label htmlFor="banco">Banco:</label>
           <select
-            value={JSON.stringify(banco)}
-            onChange={(e) => {
-              const selectedbanco = JSON.parse(e.target.value);
-              setBanco(selectedbanco);
-            }}
+            id="banco"
+            value={banco}
+            onChange={(e) => setBanco(e.target.value)}
             required
           >
             <option value="">Seleccione un Banco</option>
             {bancosList.map((ins) => (
-              <option key={ins.id} value={JSON.stringify({ id: ins.codigo, nombre: ins.nombre })}>
+              <option key={ins.codigo} value={ins.codigo}>
                 {ins.nombre}
               </option>
             ))}
@@ -238,15 +230,16 @@ const AddcuentaBancoForm = () => {
               <label>Cuenta contable:</label>
                 <input
                   style={{ width: '95%' }}
+                  id="cuenta-contable"
                   type="text"
                   value={cuenta}
                   onChange={handleChange}
-                  onFocus={openAccountModal} // Open modal on focus
+                  required
                 />
                 <button
                   style={{ backgroundColor: 'white', width: '8%' }}
                   type="button"
-                  onClick={openAccountModal} // Open modal on button click
+                  onClick={openAccountModal}
                 >
                   🔍
                 </button>
@@ -255,15 +248,17 @@ const AddcuentaBancoForm = () => {
                   <Modal
                     isOpen={isModalOpen}
                     onClose={() => setIsModalOpen(false)}
-                    accounts={cuentasList} // Pass the list of accounts to the modal
-                    onSelect={handleAccountSelect} // Handle account selection
+                    accounts={cuentasList}
+                    onSelect={handleAccountSelect}
                   />
                 )}
               </div>
             </div>  
         </div>  
       </form>
-      {error && <div className="error">{error}</div>} {/* Display error if exists */}
+      {loading && <p role="status">Cargando cuenta bancaria...</p>}
+      {saving && <p role="status">Guardando cuenta bancaria...</p>}
+      {error && <div className="error" role="alert">{error}</div>}
     </div>
   );
 };

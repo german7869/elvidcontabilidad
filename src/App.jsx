@@ -49,6 +49,7 @@ import EstadoCtaBanco from './pages/Reportes/EstadoCtaBanco';
 
 import CuentasBancos from './pages/CuentasBancos';
 import AddCtasBanco from  './pages/AddCtasBanco'
+import MovimientosCuentaBanco from './pages/MovimientosCuentaBanco';
 import MovimientosCta from './pages/MovimientosCta';
 
 import Documentos from './pages/Configuraciones/Documentos';
@@ -56,12 +57,15 @@ import Departamento from './pages/Configuraciones/Departamento';
 import FormasPago from './pages/Configuraciones/FormasPago';
 import Tiposretenciondd from './pages/Configuraciones/TiposRetencion';
 import Tiposretencion from './pages/Configuraciones/TiposRetencion';
+import EmpresaAts from './pages/Configuraciones/EmpresaAts';
+import SustentosAts from './pages/Configuraciones/SustentosAts';
 
 import FacturaVenta from './pages/ventas/FacturaVenta';
 import AddFactura from './pages/ventas/AddFactura';
 import Dashboard from './pages/dashboard';
 import FacturaCompraList from './pages/compras/FacturaCompraList';
 import FacturaCompraForm from './pages/compras/FacturaCompraForm';
+import RetencionesCompras from './pages/compras/RetencionesCompras';
 import ImportarComprasSRI from './pages/compras/ImportarComprasSRI';
 import DashboardCompras from './pages/compras/ComprasDashboard';
 import ProveedorList from './pages/compras/ProveedorList';
@@ -367,6 +371,14 @@ const menuData = {
           link: "/Tiposretencion",
         },
         {
+          title: "Empresa y establecimientos ATS",
+          link: "/ConfiguracionEmpresaAts",
+        },
+        {
+          title: "Sustentos tributarios ATS",
+          link: "/SustentosAts",
+        },
+        {
           title: "Codigos de impuestos",
           link: "/ConciliacionBancaria",
         },
@@ -567,6 +579,7 @@ const AppLayout = () => {
 
             <Route path="/AddCtasBanco" element={<AddCtasBanco />} />
             <Route path="/CuentasBancos" element={<CuentasBancos />} />
+            <Route path="/MovimientosBanco/:cuentaBancoId" element={<MovimientosCuentaBanco />} />
             <Route path="/EditCtasBanco/:ctabanco_id/:opcion" element={<AddCtasBanco />} />
 
             <Route path="/Planctas" element={<PlanCtas />} />
@@ -599,6 +612,8 @@ const AppLayout = () => {
             <Route path="/Departamentos" element={<Departamento />} />
             <Route path="/FormasPago" element={<FormasPago />} />
             <Route path="/Tiposretencion" element={<Tiposretencion />} />
+            <Route path="/ConfiguracionEmpresaAts" element={<EmpresaAts />} />
+            <Route path="/SustentosAts" element={<SustentosAts />} />
             <Route path="/MovimientosCta/:cuenta_id" element={<MovimientosCta />} />
 
             <Route path="/FacturaVenta" element={<FacturaVenta />} />
@@ -613,7 +628,7 @@ const AppLayout = () => {
             <Route path="/Proveedores/nuevo" element={<ProveedorForm />} />
             <Route path="/Proveedores/:codigo/editar" element={<ProveedorForm editing />} />
             <Route path="/Proveedores/:codigo/movimientos" element={<ProveedorMovimientos />} />
-            <Route path="/RetencionesCompras" element={<TaxReportPage mode="retentions" />} />
+            <Route path="/RetencionesCompras" element={<RetencionesCompras />} />
             <Route path="/DashboardTributacion" element={<TaxReportPage mode="dashboard" />} />
             <Route path="/formulario104" element={<Formulario104 />} />
             <Route path="/formulario103" element={<Formulario103 />} />

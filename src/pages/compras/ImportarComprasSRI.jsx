@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Header2 from '../../componets/header2';
 import axiosInstance from '../../utils/api';
+import { documentCode, documentName, documentsFromResponse } from './purchaseDocuments';
 
 const invoicePath = '/compras/Factura_compra_list/';
 const providerPath = '/compras/Proveedor_list/';
+const documentsPath = '/configuraciones/documento_list/';
+const sustentoPath = '/compras/Sustento_tributario_list/';
 
 const rowsFromResponse = (data) => {
   if (Array.isArray(data)) return data;
@@ -124,10 +127,12 @@ const getApiErrorMessage = (requestError) => {
 
 const ImportarComprasSRI = () => {
   const [providers, setProviders] = useState([]);
+  const [documents, setDocuments] = useState([]);
+  const [sustentos, setSustentos] = useState([]);
   const [invoices, setInvoices] = useState([]);
   const [rows, setRows] = useState([]);
-  const [documentCode, setDocumentCode] = useState('');
-  const [comprobanteCode, setComprobanteCode] = useState('01');
+  const [selectedDocument, setSelectedDocument] = useState('');
+  const [selectedSustento, setSelectedSustento] = useState('');
   const [loading, setLoading] = useState(true);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState('');
@@ -137,15 +142,23 @@ const ImportarComprasSRI = () => {
   useEffect(() => {
     const loadReferenceData = async () => {
       try {
-        const [providerResponse, invoiceResponse] = await Promise.all([
+        const [providerResponse, invoiceResponse, documentResponse, sustentoResponse] = await Promise.all([
           axiosInstance.get(providerPath),
           axiosInstance.get(invoicePath),
+          axiosInstance.get(documentsPath),
+          axiosInstance.get(sustentoPath),
         ]);
+        const documentRecords = documentsFromResponse(documentResponse.data);
+        if (!documentRecords.length) {
+          throw new Error('No hay documentos configurados disponibles para seleccionar.');
+        }
         setProviders(rowsFromResponse(providerResponse.data));
         setInvoices(rowsFromResponse(invoiceResponse.data));
+        setDocuments(documentRecords);
+        setSustentos(rowsFromResponse(sustentoResponse.data));
       } catch (requestError) {
         console.error('Error al preparar importación SRI:', requestError);
-        setReferenceDataError('No se pudieron cargar proveedores y compras existentes para validar el TXT.');
+        setReferenceDataError(`No se pudieron cargar proveedores, documentos o compras existentes para validar el TXT. ${getApiErrorMessage(requestError)}`);
       } finally {
         setLoading(false);
       }
@@ -167,12 +180,19 @@ const ImportarComprasSRI = () => {
     return new Set(invoices.map((invoice) => {
       const providerId = String(relationValue(invoice.proveedor_id ?? invoice.proveedor));
       const ruc = providerCodeToRuc.get(providerId) || providerId;
-      const series = [
-        invoice.codigo_establecimiento,
-        invoice.punto_emision,
-        invoice.numero_secuencial || String(invoice.numero || '').padStart(9, '0'),
-      ];
-      return makeDuplicateKey(ruc, String(invoice.fecha_emision || '').slice(0, 10), series);
+      const savedSeries = String(invoice.numero_documento || '').split('-');
+      const series = savedSeries.length === 3 && savedSeries.every(Boolean)
+        ? savedSeries
+        : [
+          invoice.codigo_establecimiento,
+          invoice.punto_emision,
+          invoice.numero_secuencial || String(invoice.numero || '').padStart(9, '0'),
+        ];
+      return makeDuplicateKey(
+        ruc,
+        String(invoice.fecha_compra ?? invoice.fecha_emision ?? '').slice(0, 10),
+        series
+      );
     }));
   }, [invoices, providers]);
 
@@ -197,8 +217,8 @@ const ImportarComprasSRI = () => {
   const importInvoices = async () => {
     setError('');
     setSuccess('');
-    if (!documentCode.trim() || !comprobanteCode.trim()) {
-      setError('Ingresa el código interno de documento y el tipo de comprobante configurados en el sistema.');
+    if (!selectedDocument || !selectedSustento) {
+      setError('Selecciona el documento y el sustento tributario configurados.');
       return;
     }
 
@@ -221,40 +241,28 @@ const ImportarComprasSRI = () => {
           continue;
         }
 
-        const baseIsTaxable = row.vat > 0;
         const payload = {
-          fecha_emision: row.date,
+          fecha_compra: row.date,
           fecha_registro: dateToday(),
-          documento: documentCode.trim(),
-          numero: Number(row.series[2]),
+          usuario: 'ADMS',
+          documentos: selectedDocument,
+          cod_sustento: selectedSustento,
+          numero_documento: row.series.join('-'),
+          autorizacion: row.claveAcceso,
           proveedor: provider.codigo,
-          codigo_establecimiento: row.series[0],
-          punto_emision: row.series[1],
-          numero_secuencial: row.series[2],
-          tipo_comprobante: comprobanteCode.trim(),
-          ide_credito_tri: '01',
           subtotal: row.base,
-          subtotal_cer: baseIsTaxable ? 0 : row.base,
-          subtotal_imp: baseIsTaxable ? row.base : 0,
-          por_descuento: 0,
-          val_descuento: 0,
-          por_impuesto_iva: row.base ? row.vat / row.base * 100 : 0,
-          val_impuesto_iva: row.vat,
-          val_impuesto_c: 0,
-          total: row.total,
-          val_contado: 0,
-          val_anticipo: 0,
-          val_credito: 0,
-          val_cheque: 0,
-          val_tarjeta_cre: 0,
-          val_tarjeta_deb: 0,
-          val_asumido: 0,
-          responsable: 'ADMS',
-          bloqueado: 'F',
-          anulado: 'F',
-          observacion: `Importada SRI. Clave: ${row.claveAcceso}. Autorización: ${row.authorizationDate}`.slice(0, 150),
-          validado: 'F',
-          borrador: 'F',
+          descuentos: 0,
+          iva: row.vat,
+          total_compra: row.total,
+          observaciones: `Importada SRI. Clave: ${row.claveAcceso}. Autorización: ${row.authorizationDate}`.slice(0, 150),
+          retencion_fuente: 0,
+          retencion_iva: 0,
+          pagos_registrados: 0,
+          neto_luego_retenciones: row.total,
+          saldo_por_pagar: row.total,
+          estado_compra: 'borrador',
+          estado_retencion: '',
+          anulado: false,
         };
 
         try {
@@ -300,24 +308,35 @@ const ImportarComprasSRI = () => {
           </div>
           <div className="purchase-form-grid">
             <div className="form-group">
-              <label htmlFor="sri-document-code">Código interno de documento</label>
-              <input
-                id="sri-document-code"
-                value={documentCode}
-                onChange={(event) => setDocumentCode(event.target.value)}
-                maxLength={5}
+              <label htmlFor="sri-purchase-document">Documento *</label>
+              <select
+                id="sri-purchase-document"
+                value={selectedDocument}
+                onChange={(event) => setSelectedDocument(event.target.value)}
                 required
-              />
+              >
+                <option value="">Selecciona documento</option>
+                {documents.map((document) => {
+                  const value = documentCode(document);
+                  return <option key={value} value={value}>{documentName(document) || value}</option>;
+                })}
+              </select>
             </div>
             <div className="form-group">
-              <label htmlFor="sri-comprobante-code">Código tipo comprobante (Factura: 01)</label>
-              <input
-                id="sri-comprobante-code"
-                value={comprobanteCode}
-                onChange={(event) => setComprobanteCode(event.target.value)}
-                maxLength={2}
+              <label htmlFor="sri-purchase-sustento">Sustento tributario *</label>
+              <select
+                id="sri-purchase-sustento"
+                value={selectedSustento}
+                onChange={(event) => setSelectedSustento(event.target.value)}
                 required
-              />
+              >
+                <option value="">Selecciona sustento</option>
+                {sustentos.map((sustento) => (
+                  <option key={sustento.codigo} value={sustento.codigo}>
+                    {sustento.codigo} — {sustento.descripcion}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -360,7 +379,7 @@ const ImportarComprasSRI = () => {
                 className="action-button button_opcion"
                 type="button"
                 onClick={importInvoices}
-                disabled={loading || importing || !!referenceDataError || !providers.length || !rows.some((row) => row.status === 'Pendiente')}
+                disabled={loading || importing || !!referenceDataError || !providers.length || !selectedDocument || !selectedSustento || !rows.some((row) => row.status === 'Pendiente')}
               >
                 {importing ? 'Registrando facturas...' : 'Registrar cabeceras de compra'}
               </button>

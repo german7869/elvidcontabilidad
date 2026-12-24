@@ -38,6 +38,29 @@ html, body {
     width: 150px; /* Ancho de la tercera columna */
   }
   .table-ctabco th:nth-child(7), .table-ctabco td:nth-child(7) {
-    width: 50px; /* Ancho de la tercera columna */
+    width: 90px; /* Ancho de las acciones por cuenta */
+  }
+
+  .ctas-bank-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .ctas-bank-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #2d5c8c;
+    padding: 0.35rem;
+    border-radius: 4px;
+  }
+
+  .ctas-bank-actions a:hover {
+    background: #eaf1f8;
+  }
+
+  .ctas-bank-action-icon {
+    font-size: 19px;
   }
  

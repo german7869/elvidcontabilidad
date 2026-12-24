@@ -1256,6 +1256,31 @@
   margin-top: 12px !important;
 }
 
+.ats-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.ats-profile-grid label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink-900);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ats-profile-grid input,
+.ats-profile-grid select {
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink-900);
+  font: inherit;
+}
+
 .purchase-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -1476,6 +1501,37 @@
   padding: 16px;
 }
 
+.purchase-status-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 16px 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f7faf8;
+}
+
+.purchase-status-panel > div {
+  display: grid;
+  gap: 4px;
+}
+
+.purchase-status-panel span,
+.purchase-status-panel small {
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
+.purchase-status-panel strong {
+  color: var(--green-700);
+  text-transform: capitalize;
+}
+
+.purchase-status-panel small {
+  grid-column: 1 / -1;
+}
+
 .purchase-document-grid .form-group {
   min-width: 0;
   margin: 0;
@@ -1512,13 +1568,23 @@
   position: relative;
 }
 
-.purchase-xml-control .action-button {
+.application-main .form-group .purchase-xml-control .action-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 38px;
   white-space: nowrap;
   cursor: pointer;
+  background-color: #4caf50;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.purchase-xml-file-input:disabled + label {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .purchase-xml-file-input {
@@ -1613,9 +1679,13 @@
 
 .purchase-line-grid {
   display: grid;
-  grid-template-columns: minmax(150px, 2fr) repeat(3, minmax(70px, 0.8fr)) repeat(2, minmax(78px, 0.8fr)) minmax(100px, 1fr) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
   gap: 10px;
+}
+
+.purchase-product-field {
+  grid-column: span 2;
 }
 
 .purchase-line-grid .form-group {
@@ -1735,6 +1805,14 @@
 @media (max-width: 760px) {
   .purchase-document-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .purchase-status-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .purchase-status-panel small {
+    grid-column: auto;
   }
 
   .purchase-header-half {

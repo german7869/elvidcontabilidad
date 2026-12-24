@@ -8,6 +8,7 @@ import './page.css';
 import './ctabanco.css';
 import { GrDocumentPdf } from "react-icons/gr";
 import { FaEdit } from "react-icons/fa";
+import { FaListAlt } from "react-icons/fa";
 import { jsPDF } from 'jspdf';
 import image1 from '../assets/orohotel.jpeg';
 
@@ -197,13 +198,18 @@ const titulo = 'Listado de Cuentas Bancarias' ;
                         <td>{ctas.nombre}</td>
                         <td>{ctas.banco}</td>
                         <td>{ctas.cuenta}</td>
-                        <td >
-                        <Link to={`/EditCtasBanco/${ctas.codigo}/${opcionE}`} style={{ textDecoration: 'none' }}>
-                           <button style={{ background: 'white', color: '#2d5c8c' }}>
-                              <FaEdit style={{ fontSize: '20px' }} />
-                              
-                          </button>
-                       </Link> 
+                        <td>
+                          <div className="ctas-bank-actions">
+                            <Link to={`/EditCtasBanco/${ctas.codigo}/${opcionE}`} aria-label={`Editar ${ctas.nombre}`}>
+                              <FaEdit className="ctas-bank-action-icon" aria-hidden="true" />
+                            </Link>
+                            <Link
+                              to={`/MovimientosBanco/${encodeURIComponent(ctas.id ?? ctas.codigo)}`}
+                              aria-label={`Ver movimientos de ${ctas.nombre}`}
+                            >
+                              <FaListAlt className="ctas-bank-action-icon" aria-hidden="true" />
+                            </Link>
+                          </div>
                       </td>
                     </tr>
                     );
